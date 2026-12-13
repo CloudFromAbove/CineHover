@@ -2,6 +2,8 @@ using System;
 using System.IO;
 using System.Reflection;
 using Jellyfin.Plugin.CinemaHover.Configuration;
+using MediaBrowser.Common.Api;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Jellyfin.Plugin.CinemaHover.Controllers;
@@ -10,6 +12,8 @@ namespace Jellyfin.Plugin.CinemaHover.Controllers;
 [Route("CinemaHover")]
 public class CinemaHoverController : ControllerBase
 {
+    [Authorize]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     [HttpGet("config")]
     public ActionResult<PluginConfiguration> GetConfig()
     {
@@ -21,6 +25,7 @@ public class CinemaHoverController : ControllerBase
         return Plugin.Instance.Configuration;
     }
 
+    [Authorize(Policy = Policies.RequiresElevation)]
     [HttpPost("config")]
     public IActionResult SaveConfig([FromBody] PluginConfiguration config)
     {
@@ -99,17 +104,16 @@ public class CinemaHoverController : ControllerBase
 
     private static void NormalizeConfig(PluginConfiguration config)
     {
-        config.InterfaceLanguage =
-            config.InterfaceLanguage == "en"
-                ? "en"
-                : "fr";
+        static string Language(string value) => value switch
+        {
+            "fr" or "en" or "es" or "de" or "it" or "pt" or "nl" or "pl" or "ru" or "ar" or "zh" or "ja" or "ko" => value,
+            _ => "auto"
+        };
 
-        config.NativeLanguage =
-            config.NativeLanguage == "en"
-                ? "en"
-                : "fr";
+        config.InterfaceLanguage = Language(config.InterfaceLanguage);
+        config.NativeLanguage = Language(config.NativeLanguage);
 
-        if (string.IsNullOrEmpty(config.LanguageSeparator))
+        if (string.IsNullOrEmpty(config.LanguageSeparator) || config.LanguageSeparator.Length > 32)
         {
             config.LanguageSeparator = " • ";
         }

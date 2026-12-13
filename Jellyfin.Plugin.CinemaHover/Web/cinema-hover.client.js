@@ -64,7 +64,7 @@
     }
 
     document
-        .querySelectorAll("[data-hoverBound]")
+        .querySelectorAll("[data-hover-bound]")
         .forEach(el => {
             delete el.dataset.hoverBound;
         });
@@ -76,6 +76,12 @@
     let DEBUG_HOVER = false;
 
     let PLUGIN_ENABLED = true;
+    let DARK_MODE = false;
+    let HOVER_Z_INDEX = 999999;
+
+    const CARD_SELECTOR =
+        '.card[data-id]:is([data-type="Movie" i], [data-type="Series" i], [data-type="Episode" i])';
+    const boundCards = new WeakSet();
     let ENABLE_LOCAL_TRAILERS = false;
     let ENABLE_YOUTUBE_TRAILERS = false;
     let PREFER_LOCAL_TRAILERS = true;
@@ -92,11 +98,7 @@
 
     let INTERFACE_LANGUAGE = "fr";
     let NATIVE_LANGUAGE = "fr";
-    let LANGUAGE_BADGE_MODE = "compact";
     let LANGUAGE_SEPARATOR = " • ";
-    let SHOW_AUDIO_LANGUAGE_BADGES = true;
-    let SHOW_SUBTITLE_LANGUAGE_BADGES = true;
-    let PREFERRED_SUBTITLE_LANGUAGE = "fr";
     let lastLocalTrailerLookupAt = 0;
 
     let OPEN_DELAY = 310;
@@ -173,87 +175,39 @@
             : fallback;
     }
 
-    const CINEMA_HOVER_MAX_WAIT_MS =
-        15000;
-
-    const CINEMA_HOVER_EXTRA_DELAY_MS =
-        1400;
-
-    function hasCinemaHoverApiClientReady() {
+    function currentUser() {
         try {
-            return Boolean(
-                window.ApiClient &&
-                typeof window.ApiClient.getCurrentUserId === "function" &&
-                window.ApiClient.getCurrentUserId()
-            );
+            return window.ApiClient?.getCurrentUserId?.() || "";
         } catch {
-            return false;
+            return "";
         }
     }
 
-    function hasCinemaHoverCardsReady() {
-        return (
-            document.querySelectorAll('.card[data-type="Movie"], .card[data-type="Series"]').length > 0 ||
-            document.querySelectorAll('.card[data-type="Series"]').length > 0
-        );
-    }
-
-    function waitForCinemaHoverRuntime() {
-        return new Promise(resolve => {
-            const startedAt =
-                Date.now();
-
-            const timer =
-                setInterval(() => {
-                    const ready =
-                        hasCinemaHoverApiClientReady() &&
-                        hasCinemaHoverCardsReady();
-
-                    const timeout =
-                        Date.now() - startedAt > CINEMA_HOVER_MAX_WAIT_MS;
-
-                    if (!ready && !timeout) {
-                        return;
-                    }
-
-                    clearInterval(
-                        timer
-                    );
-
-                    setTimeout(
-                        resolve,
-                        CINEMA_HOVER_EXTRA_DELAY_MS
-                    );
-                }, 250);
-        });
+    let sessionUser = "";
+    function syncSession() {
+        const user = currentUser();
+        if (user !== sessionUser) {
+            destroyAllHovers();
+            itemCache.clear();
+            trailerCache.clear();
+            lastLocalTrailerLookupAt = 0;
+            sessionUser = user;
+        }
+        return Boolean(user);
     }
 
     async function loadCinemaHoverPluginConfig() {
         try {
-            const response =
-                await fetch(
-                    "/CinemaHover/config",
-                    {
-                        credentials: "same-origin",
-                        cache: "no-store"
-                    }
-                );
-
-            if (!response.ok) {
-                console.warn(
-                    "[CinemaHover] Config plugin indisponible:",
-                    response.status
-                );
-
-                PLUGIN_CONFIG_LOADED = true;
-                return;
-            }
-
-            const config =
-                await response.json();
+            const api = window.ApiClient;
+            const config = await api.getJSON(api.getUrl("CinemaHover/config"));
+            if (JF_HOVER_SIGNAL.aborted || !config || typeof config.Enabled !== "boolean") return;
 
             PLUGIN_ENABLED =
                 config.Enabled !== false;
+
+            DARK_MODE = config.DarkMode === true;
+            const zIndex = getConfigNumber(config, "HoverZIndex", HOVER_Z_INDEX);
+            HOVER_Z_INDEX = Math.max(1, Math.min(999999, Math.trunc(zIndex)));
 
             ENABLE_LOCAL_TRAILERS =
                 config.EnableLocalTrailers === true;
@@ -290,36 +244,14 @@
                     ? preloadMode
                     : "none";
 
-            INTERFACE_LANGUAGE =
-                config.InterfaceLanguage === "en"
-                    ? "en"
-                    : "fr";
-
-            NATIVE_LANGUAGE =
-                config.NativeLanguage === "en"
-                    ? "en"
-                    : "fr";
-
-            LANGUAGE_BADGE_MODE =
-                config.LanguageBadgeMode === "compact"
-                    ? "compact"
-                    : "compact";
+            INTERFACE_LANGUAGE = resolveLanguage(config.InterfaceLanguage);
+            NATIVE_LANGUAGE = Object.hasOwn(HOVER_I18N, config.NativeLanguage)
+                ? config.NativeLanguage : INTERFACE_LANGUAGE;
 
             LANGUAGE_SEPARATOR =
                 typeof config.LanguageSeparator === "string"
                     ? config.LanguageSeparator
                     : " • ";
-
-            SHOW_AUDIO_LANGUAGE_BADGES =
-                config.ShowAudioLanguageBadges !== false;
-
-            SHOW_SUBTITLE_LANGUAGE_BADGES =
-                config.ShowSubtitleLanguageBadges !== false;
-
-            PREFERRED_SUBTITLE_LANGUAGE =
-                ["fr", "en", "all"].includes(config.PreferredSubtitleLanguage)
-                    ? config.PreferredSubtitleLanguage
-                    : "fr";
 
             OPEN_DELAY =
                 getConfigNumber(
@@ -380,13 +312,8 @@
                 );
             }
 
-        } catch (error) {
-            console.warn(
-                "[CinemaHover] Impossible de charger la config plugin",
-                error
-            );
-
-            PLUGIN_CONFIG_LOADED = true;
+        } catch {
+            console.warn("[CinemaHover] Settings unavailable. Previews paused.");
         }
     }
 
@@ -413,7 +340,7 @@
 
     function shouldDisableCinemaHoverRuntime() {
         return Boolean(
-            !PLUGIN_ENABLED ||
+            !PLUGIN_CONFIG_LOADED || !PLUGIN_ENABLED || !syncSession() ||
             (
                 DISABLE_ON_TOUCH_DEVICES &&
                 (
@@ -438,7 +365,7 @@
             .forEach(el => el.remove());
 
         document
-            .querySelectorAll("[data-hoverBound]")
+            .querySelectorAll("[data-hover-bound]")
             .forEach(card => {
                 delete card.dataset.hoverBound;
             });
@@ -452,94 +379,32 @@
                 touch: isTouchDevice(),
                 mobileLayout: isMobileLayout(),
                 innerWidth: window.innerWidth,
-                hoverBound: document.querySelectorAll("[data-hoverBound]").length,
+                hoverBound: document.querySelectorAll("[data-hover-bound]").length,
                 hoverPanels: document.querySelectorAll(".jf-hoverTrailer").length,
                 visibleHoverPanels: document.querySelectorAll(".jf-hoverTrailer.jf-hover-visible").length
             });
         }
     }
 
-    async function getCachedItem(itemId) {
-        if (!itemId)
-            return null;
-
-        if (itemCache.has(itemId)) {
-            return await itemCache.get(itemId);
-        }
-
-        const itemPromise =
-            window.ApiClient.getItem(
-                window.ApiClient.getCurrentUserId(),
-                itemId
-            );
-
-        itemCache.set(
-            itemId,
-            itemPromise
-        );
-
-        trimCache(
-            itemCache
-        );
-
+    async function cached(cache, itemId, load) {
+        if (cache.has(itemId)) return cache.get(itemId);
+        const pending = load();
+        cache.set(itemId, pending);
+        trimCache(cache);
         try {
-            const item =
-                await itemPromise;
-
-            itemCache.set(
-                itemId,
-                Promise.resolve(item)
-            );
-
-            return item;
-
+            return await pending;
         } catch (error) {
-            itemCache.delete(itemId);
+            if (cache.get(itemId) === pending) cache.delete(itemId);
             throw error;
         }
     }
 
-    async function getCachedLocalTrailers(itemId) {
-        if (!itemId)
-            return [];
+    function getCachedItem(itemId) {
+        return cached(itemCache, itemId, () => window.ApiClient.getItem(sessionUser, itemId));
+    }
 
-        if (trailerCache.has(itemId)) {
-            return await trailerCache.get(itemId);
-        }
-
-        const trailersPromise =
-            window.ApiClient.getLocalTrailers(
-                window.ApiClient.getCurrentUserId(),
-                itemId
-            );
-
-        trailerCache.set(
-            itemId,
-            trailersPromise
-        );
-
-        trimCache(
-            trailerCache
-        );
-
-        try {
-            const trailers =
-                await trailersPromise;
-
-            const safeTrailers =
-                trailers || [];
-
-            trailerCache.set(
-                itemId,
-                Promise.resolve(safeTrailers)
-            );
-
-            return safeTrailers;
-
-        } catch (error) {
-            trailerCache.delete(itemId);
-            throw error;
-        }
+    function getCachedLocalTrailers(itemId) {
+        return cached(trailerCache, itemId, () => window.ApiClient.getLocalTrailers(sessionUser, itemId));
     }
 
     /* =========================
@@ -558,32 +423,15 @@
             .trim();
     }
 
-    function isSafeHoverImageUrl(value) {
-        if (typeof value !== "string") {
+    function isLocalMediaUrl(value) {
+        if (typeof value !== "string" || !value || /[\x00-\x20"'()\\]/.test(value)) return false;
+        try {
+            const url = new URL(value, window.location.href);
+            return url.origin === window.location.origin &&
+                !url.username && !url.password && /^https?:$/.test(url.protocol);
+        } catch {
             return false;
         }
-
-        const trimmed =
-            value.trim();
-
-        if (!trimmed) {
-            return false;
-        }
-
-        if (
-            trimmed.includes("\n") ||
-            trimmed.includes("\r") ||
-            trimmed.includes("\"") ||
-            trimmed.includes("'") ||
-            trimmed.includes(")")
-        ) {
-            return false;
-        }
-
-        return (
-            trimmed.startsWith("/") ||
-            trimmed.startsWith(window.location.origin)
-        );
     }
 
     function escapeHtml(value) {
@@ -1097,38 +945,134 @@
     };
 
     const HOVER_I18N = {
-        fr: {
-            directedBy: "De",
-            soundToggle: "Activer ou désactiver le son",
-            originalAudio: "VO",
-            frenchSubsWithOriginal: "VOSTFR"
+        "fr": {
+            "directedBy": "De",
+            "soundToggle": "Activer ou désactiver le son",
+            "youtube": "Bande-annonce YouTube",
+            "dub": "Doublage",
+            "sub": "Sous-titres",
+            "original": "VO",
+            "minutes": "min"
         },
-
-        en: {
-            directedBy: "Directed by",
-            soundToggle: "Toggle sound",
-            originalAudio: "Original",
-            frenchSubsWithOriginal: "FR subs"
+        "en": {
+            "directedBy": "Directed by",
+            "soundToggle": "Toggle sound",
+            "youtube": "YouTube trailer",
+            "dub": "Dub",
+            "sub": "Sub",
+            "original": "Original",
+            "minutes": "min"
+        },
+        "es": {
+            "directedBy": "Dirección de",
+            "soundToggle": "Activar o silenciar el sonido",
+            "youtube": "Tráiler de YouTube",
+            "dub": "Doblaje",
+            "sub": "Subtítulos",
+            "original": "VO",
+            "minutes": "min"
+        },
+        "de": {
+            "directedBy": "Regie",
+            "soundToggle": "Ton ein- oder ausschalten",
+            "youtube": "YouTube-Trailer",
+            "dub": "Synchronfassung",
+            "sub": "UT",
+            "original": "Original",
+            "minutes": "Min."
+        },
+        "it": {
+            "directedBy": "Regia di",
+            "soundToggle": "Attiva o disattiva l’audio",
+            "youtube": "Trailer di YouTube",
+            "dub": "Doppiaggio",
+            "sub": "Sottotitoli",
+            "original": "VO",
+            "minutes": "min"
+        },
+        "pt": {
+            "directedBy": "Direção de",
+            "soundToggle": "Ativar ou desativar som",
+            "youtube": "Trailer do YouTube",
+            "dub": "Dublado",
+            "sub": "Legendas",
+            "original": "Original",
+            "minutes": "min"
+        },
+        "nl": {
+            "directedBy": "Regie van",
+            "soundToggle": "Geluid in- of uitschakelen",
+            "youtube": "YouTube-trailer",
+            "dub": "Nagesynchroniseerd",
+            "sub": "Ondertiteld",
+            "original": "Origineel",
+            "minutes": "min"
+        },
+        "pl": {
+            "directedBy": "Reżyseria",
+            "soundToggle": "Włącz lub wyłącz dźwięk",
+            "youtube": "Zwiastun z YouTube",
+            "dub": "Dubbing",
+            "sub": "Napisy",
+            "original": "Oryginał",
+            "minutes": "min"
+        },
+        "ru": {
+            "directedBy": "Режиссёр",
+            "soundToggle": "Включить или выключить звук",
+            "youtube": "Трейлер YouTube",
+            "dub": "Дубляж",
+            "sub": "Субтитры",
+            "original": "Оригинал",
+            "minutes": "мин"
+        },
+        "ar": {
+            "directedBy": "إخراج",
+            "soundToggle": "تشغيل الصوت أو كتمه",
+            "youtube": "مقطع دعائي من YouTube",
+            "dub": "مدبلج",
+            "sub": "مترجم",
+            "original": "أصلي",
+            "minutes": "د"
+        },
+        "zh": {
+            "directedBy": "导演",
+            "soundToggle": "切换静音",
+            "youtube": "YouTube 预告片",
+            "dub": "配音",
+            "sub": "字幕",
+            "original": "原声",
+            "minutes": "分钟"
+        },
+        "ja": {
+            "directedBy": "監督",
+            "soundToggle": "音声のオンとオフを切り替える",
+            "youtube": "YouTube の予告編",
+            "dub": "吹替",
+            "sub": "字幕",
+            "original": "原音",
+            "minutes": "分"
+        },
+        "ko": {
+            "directedBy": "감독",
+            "soundToggle": "소리 켜기 또는 끄기",
+            "youtube": "YouTube 예고편",
+            "dub": "더빙",
+            "sub": "자막",
+            "original": "원어",
+            "minutes": "분"
         }
     };
 
-    function getHoverLanguage() {
-
-        return INTERFACE_LANGUAGE === "en"
-            ? "en"
-            : "fr";
+    function resolveLanguage(value) {
+        if (Object.hasOwn(HOVER_I18N, value)) return value;
+        const locale = document.documentElement.lang || navigator.language || "en";
+        const code = locale.toLowerCase().split(/[-_]/)[0];
+        return Object.hasOwn(HOVER_I18N, code) ? code : "en";
     }
 
     function ht(key) {
-
-        const lang =
-            getHoverLanguage();
-
-        return (
-            HOVER_I18N[lang]?.[key] ||
-            HOVER_I18N.fr[key] ||
-            key
-        );
+        return HOVER_I18N[INTERFACE_LANGUAGE][key];
     }
 
     function detectLanguageCode(value) {
@@ -1140,26 +1084,11 @@
             return "";
         }
 
+        const words = normalized.split(/[^a-z]+/);
         for (const [code, aliases] of Object.entries(LANGUAGE_ALIASES)) {
-            if (
-                aliases.some(alias =>
-                    normalized === normalizeValue(alias) ||
-                    normalized.includes(normalizeValue(alias))
-                )
-            ) {
-                return code;
-            }
+            if (aliases.some(alias => words.includes(normalizeValue(alias)))) return code;
         }
-
-        if (/^[a-z]{2}$/.test(normalized)) {
-            return normalized;
-        }
-
-        if (/^[a-z]{3}$/.test(normalized)) {
-            return normalized;
-        }
-
-        return "";
+        return /^[a-z]{2,3}$/.test(normalized) && normalized !== "und" ? normalized : "";
     }
 
     function getStreamLanguageCode(stream) {
@@ -1171,8 +1100,7 @@
         return (
             detectLanguageCode(stream.Language) ||
             detectLanguageCode(stream.DisplayTitle) ||
-            detectLanguageCode(stream.Title) ||
-            detectLanguageCode(stream.Codec)
+            detectLanguageCode(stream.Title)
         );
     }
 
@@ -1262,8 +1190,7 @@
 
         const candidates = [
             item.OriginalLanguage,
-            item.OriginalAudioLanguage,
-            item.PreferredMetadataLanguage
+            item.OriginalAudioLanguage
         ];
 
         for (const candidate of candidates) {
@@ -1278,213 +1205,27 @@
         return getOriginalLanguageCodeFromStreams(item);
     }
 
-    function getNativeLanguageCode() {
-
-        return NATIVE_LANGUAGE === "en"
-            ? "en"
-            : "fr";
-    }
-
-    function getNativeDubLabel() {
-
-        return getNativeLanguageCode() === "en"
-            ? "Dub"
-            : "VF";
-    }
-
-    function getNativeSubLabel() {
-
-        return getNativeLanguageCode() === "en"
-            ? "Sub"
-            : "VOST";
-    }
-
-    function getOriginalLabel() {
-
-        return getNativeLanguageCode() === "en"
-            ? "Original"
-            : "VO";
-    }
-
-    function dedupeValues(values) {
-
-        return values.filter((value, index) =>
-            value &&
-            values.indexOf(value) === index
-        );
-    }
-
     function getLanguages(item) {
-
-        if (!item.MediaStreams) {
-            return "";
-        }
-
-        const nativeCode =
-            getNativeLanguageCode();
-
-        const audioCodes =
-            getOrderedAudioLanguageCodes(item);
-
-        const subtitleCodes =
-            getOrderedSubtitleLanguageCodes(item);
-
-        const originalCode =
-            getOriginalLanguageCode(item);
-
-        const hasNativeAudio =
-            audioCodes.includes(nativeCode);
-
-        const hasNativeSubtitles =
-            subtitleCodes.includes(nativeCode);
-
-        /*
-           Si Jellyfin connaît explicitement la langue originale,
-           on exige une piste audio correspondant à cette langue.
-        */
-        const hasExplicitOriginalAudio =
-            Boolean(
-                originalCode &&
-                audioCodes.includes(originalCode)
-            );
-
-        /*
-           Si Jellyfin ne fournit pas de langue originale exploitable,
-           on restaure une détection souple :
-           une piste audio différente de la langue native est considérée
-           comme une VO probable.
-        */
-        const hasFallbackOriginalAudio =
-            Boolean(
-                !originalCode &&
-                audioCodes.some(code => code !== nativeCode)
-            );
-
-        const hasOriginalAudio =
-            hasExplicitOriginalAudio ||
-            hasFallbackOriginalAudio;
-
-        const originalIsNative =
-            Boolean(
-                originalCode &&
-                originalCode === nativeCode
-            );
-
+        if (!item.MediaStreams) return "";
+        const native = NATIVE_LANGUAGE;
+        const audio = getOrderedAudioLanguageCodes(item);
+        const hasAudio = audio.includes(native);
+        const hasSub = getOrderedSubtitleLanguageCodes(item).includes(native);
+        const original = getOriginalLanguageCode(item);
+        const hasOriginal = original ? audio.includes(original) : audio.some(code => code !== native);
         const badges = [];
-
-        if (nativeCode === "fr") {
-            /*
-               Règle française finale :
-
-               - Si la VO est française :
-                 VF
-                 VF • VOST si sous-titres français présents
-
-               - Si la VO n'est pas française :
-                 VF si audio français disponible
-                 VOST si VO + sous-titres français disponibles
-                 VO seulement si VO sans sous-titres français
-
-               Important :
-               on n'affiche jamais VO • VOST.
-               VOST remplace VO quand les sous-titres français existent.
-            */
-            if (
-                originalIsNative &&
-                hasNativeAudio
-            ) {
-                badges.push(
-                    "VF"
-                );
-
-                if (hasNativeSubtitles) {
-                    badges.push(
-                        "VOST"
-                    );
-                }
-
-                return dedupeValues(badges)
-                    .join(LANGUAGE_SEPARATOR);
-            }
-
-            if (hasNativeAudio) {
-                badges.push(
-                    "VF"
-                );
-            }
-
-            if (
-                hasOriginalAudio &&
-                hasNativeSubtitles
-            ) {
-                badges.push(
-                    "VOST"
-                );
-            } else if (hasOriginalAudio) {
-                badges.push(
-                    "VO"
-                );
-            }
-
-            return dedupeValues(badges)
-                .join(LANGUAGE_SEPARATOR);
+        if (native === "fr" && INTERFACE_LANGUAGE === "fr") {
+            if (hasAudio) badges.push("VF");
+            if (hasOriginal && hasSub) badges.push("VOST");
+            else if (hasOriginal && original !== native) badges.push("VO");
+        } else {
+            const code = native.toUpperCase();
+            const distinct = native !== INTERFACE_LANGUAGE;
+            if (hasAudio) badges.push(original === native || distinct ? code : ht("dub"));
+            if (hasOriginal && original !== native) badges.push(ht("original"));
+            if (hasSub) badges.push((distinct || original === native ? code + " " : "") + ht("sub"));
         }
-
-        if (nativeCode === "en") {
-            /*
-               Règle anglaise finale :
-
-               - Si la VO est anglaise :
-                 EN
-                 EN • EN Sub si sous-titres anglais présents
-
-               - Si la VO n'est pas anglaise :
-                 Dub • Original • Sub
-            */
-            if (
-                originalIsNative &&
-                hasNativeAudio
-            ) {
-                badges.push(
-                    "EN"
-                );
-
-                if (hasNativeSubtitles) {
-                    badges.push(
-                        "EN Sub"
-                    );
-                }
-
-                return dedupeValues(badges)
-                    .join(LANGUAGE_SEPARATOR);
-            }
-
-            if (hasNativeAudio) {
-                badges.push(
-                    "Dub"
-                );
-            }
-
-            if (hasOriginalAudio) {
-                badges.push(
-                    "Original"
-                );
-            }
-
-            if (
-                hasOriginalAudio &&
-                hasNativeSubtitles
-            ) {
-                badges.push(
-                    "Sub"
-                );
-            }
-
-            return dedupeValues(badges)
-                .join(LANGUAGE_SEPARATOR);
-        }
-
-        return "";
+        return badges.join(LANGUAGE_SEPARATOR);
     }
 
     /* =========================
@@ -1677,7 +1418,7 @@
                     func: command,
                     args
                 }),
-                "*"
+                "https://www.youtube-nocookie.com"
             );
         } catch {}
     }
@@ -1732,6 +1473,7 @@
 
         if (
             state &&
+            state.itemId === card.dataset.id &&
             state.hover &&
             document.body.contains(
                 state.hover
@@ -1741,6 +1483,8 @@
         }
 
         if (state) {
+            closeState(state);
+            state.hover.remove();
             states.delete(state);
             stateByCard.delete(card);
         }
@@ -1750,6 +1494,12 @@
 
         hover.className =
             "jf-hoverTrailer";
+
+        hover.inert = true;
+        hover.lang = INTERFACE_LANGUAGE;
+        hover.dir = INTERFACE_LANGUAGE === "ar" ? "rtl" : "ltr";
+        hover.classList.toggle("jf-hover-dark", DARK_MODE);
+        hover.style.setProperty("z-index", String(HOVER_Z_INDEX), "important");
 
         hover.setAttribute(
             "data-jf-hover-trailer",
@@ -1762,6 +1512,7 @@
 
         state = {
             card,
+            itemId: card.dataset.id,
             hover,
             loaded: false,
             loading: null,
@@ -1846,6 +1597,7 @@
 
                 states.delete(state);
 
+                stateByCard.delete(state.card);
                 if (activeState === state) {
                     activeState = null;
                 }
@@ -2043,6 +1795,7 @@
 
         resetMediaState(state);
 
+        state.hover.inert = true;
         state.hover?.classList.remove(
             "jf-hover-visible"
         );
@@ -2109,6 +1862,7 @@
         clearBridgeHold();
 
         states.forEach(state => {
+            stateByCard.delete(state.card);
             clearTimeout(state.closeTimer);
             clearTimeout(state.youtubeRevealTimer);
 
@@ -2823,18 +2577,13 @@
                 continue;
             }
 
-            if (
-                isPotentialBlockingUiElement(el)
-            ) {
-                return true;
+            // A cardOverlayContainer belongs to its card. Real dialogs still win.
+            if (el.closest?.(CARD_SELECTOR)) {
+                return matchesKnownBlockingSelector(el);
             }
 
-            const card =
-                el.closest &&
-                el.closest('.card[data-type="Movie"], .card[data-type="Series"]');
-
-            if (card) {
-                return false;
+            if (isPotentialBlockingUiElement(el)) {
+                return true;
             }
         }
 
@@ -2939,7 +2688,7 @@
         }
     }
 
-    function getMovieCardAtPoint(x, y) {
+    function getMediaCardAtPoint(x, y) {
 
         if (
             isHoverInteractionBlocked(
@@ -2968,9 +2717,7 @@
 
             const card =
                 el.closest &&
-                el.closest(
-                    '.card[data-type="Movie"], .card[data-type="Series"]'
-                );
+                el.closest(CARD_SELECTOR);
 
             if (
                 card &&
@@ -3017,6 +2764,10 @@
     }
 
     function handlePointerMove(event) {
+        if (JF_HOVER_SIGNAL.aborted || !PLUGIN_CONFIG_LOADED || shouldDisableCinemaHoverRuntime()) return;
+
+        lastPointerX = event.clientX;
+        lastPointerY = event.clientY;
 
         const pointerHoverState =
             getVisibleHoverStateAtPoint(
@@ -3025,6 +2776,7 @@
             );
 
         if (pointerHoverState) {
+            clearTimeout(globalOpenTimer);
             clearBridgeHold();
 
             if (
@@ -3064,21 +2816,9 @@
                 event.clientY
             )
         ) {
-            lastPointerX =
-                event.clientX;
-
-            lastPointerY =
-                event.clientY;
-
             stopHoverForBlockingUi();
             return;
         }
-
-        lastPointerX =
-            event.clientX;
-
-        lastPointerY =
-            event.clientY;
 
         if (
             isScrolling &&
@@ -3096,48 +2836,8 @@
             return;
         }
 
-        const hoverState =
-            getVisibleHoverStateAtPoint(
-                lastPointerX,
-                lastPointerY
-            );
-
-        if (hoverState) {
-            clearBridgeHold();
-
-            if (
-                activeState &&
-                activeState !== hoverState
-            ) {
-                activeState.pointerInsideHover =
-                    false;
-
-                activeState.pointerInsideCard =
-                    false;
-            }
-
-            activeState =
-                hoverState;
-
-            hoverState.pointerInsideHover =
-                true;
-
-            hoverState.pointerInsideCard =
-                false;
-
-            clearTimeout(
-                hoverState.closeTimer
-            );
-
-            ensureMediaPlaying(
-                hoverState
-            );
-
-            return;
-        }
-
         const card =
-            getMovieCardAtPoint(
+            getMediaCardAtPoint(
                 event.clientX,
                 event.clientY
             );
@@ -3317,26 +3017,10 @@
             mediaSourceId: trailer.Id
         };
 
-        if (
-            window.ApiClient &&
-            typeof window.ApiClient.getUrl ===
-                "function"
-        ) {
-            return window.ApiClient.getUrl(
-                `Videos/${trailer.Id}/stream.mp4`,
-                params
-            );
-        }
-
-        const search =
-            new URLSearchParams(
-                params
-            );
-
-        return (
-            `/Videos/${trailer.Id}/stream.mp4?` +
-            search.toString()
+        const url = window.ApiClient.getUrl(
+            "Videos/" + encodeURIComponent(trailer.Id) + "/stream.mp4", params
         );
+        return isLocalMediaUrl(url) ? url : null;
     }
 
     async function getLocalTrailerUrl(item) {
@@ -3439,6 +3123,28 @@
        BUILD CONTENT
     ========================== */
 
+    function getPreviewImage(item) {
+        const primary = item.ImageTags?.Primary;
+        const backdrop = item.BackdropImageTags?.[0];
+        const parent = item.ParentBackdropImageTags?.[0];
+        const image = (id, type, tag) => window.ApiClient.getImageUrl(id, { type, tag });
+
+        if (item.Type === "Episode" && primary) return image(item.Id, "Primary", primary);
+        if (backdrop) return image(item.Id, "Backdrop", backdrop);
+        const parentId = item.ParentBackdropItemId || item.SeriesId;
+        if (parent && parentId) return image(parentId, "Backdrop", parent);
+        if (item.ImageTags?.Thumb) return image(item.Id, "Thumb", item.ImageTags.Thumb);
+        return primary ? image(item.Id, "Primary", primary) : "";
+    }
+
+    function getEpisodeContext(item) {
+        if (item.Type !== "Episode") return "";
+        const number = (prefix, value) =>
+            Number.isInteger(value) ? prefix + String(value).padStart(2, "0") : "";
+        const code = number("S", item.ParentIndexNumber) + number("E", item.IndexNumber);
+        return [item.SeriesName, code].filter(Boolean).join(" · ");
+    }
+
     async function ensureContent(state) {
         if (state.loaded) {
             return true;
@@ -3467,6 +3173,7 @@
 
                     state.href =
                         link?.getAttribute("href") ||
+                        card.querySelector('a[href^="#/details"]')?.getAttribute("href") ||
                         null;
 
                     const item =
@@ -3474,23 +3181,15 @@
                             itemId
                         );
 
-                    if (!item)
+                    if (!item || !syncSession() || card.dataset.id !== itemId || !state.hover.isConnected)
                         return false;
 
                     state.item =
                         item;
 
-                    const backdrop =
-                        item.BackdropImageTags?.[0]
-                            ? window.ApiClient.getImageUrl(
-                                item.Id,
-                                {
-                                    type: "Backdrop",
-                                    tag:
-                                        item.BackdropImageTags[0]
-                                }
-                            )
-                            : "";
+                    const image = getPreviewImage(item);
+                    const backdrop = isLocalMediaUrl(image) ? image : "";
+                    const episodeContext = getEpisodeContext(item);
 
                     let localTrailerUrl = null;
                     let youtubeUrl = "";
@@ -3532,6 +3231,9 @@
                         }
                     }
 
+                    if (!card.isConnected || card.dataset.id !== itemId || !state.hover.isConnected ||
+                        !syncSession() || activeState !== state || JF_HOVER_SIGNAL.aborted) return false;
+
                     const mediaType =
                         localTrailerUrl
                             ? "local"
@@ -3551,7 +3253,7 @@
                             ? Math.floor(
                                 item.RunTimeTicks /
                                 600000000
-                            ) + " min"
+                            ) + " " + ht("minutes")
                             : "";
 
                     const languages =
@@ -3598,7 +3300,7 @@
                                                     class="jf-hover-youtube"
                                                     data-src="${escapeHtml(youtubeUrl)}"
                                                     src="${escapeHtml(youtubeUrl)}"
-                                                    title="Trailer YouTube"
+                                                    title="${escapeHtml(ht('youtube'))}"
                                                     allow="autoplay; encrypted-media; picture-in-picture"
                                                     referrerpolicy="strict-origin-when-cross-origin"
                                                     loading="eager"
@@ -3629,7 +3331,12 @@
 
                             <div class="jf-hover-content">
 
-                                <div class="jf-hover-title">
+                                ${episodeContext ? `
+                                    <div class="jf-hover-episode">
+                                        ${escapeHtml(episodeContext)}
+                                    </div>
+                                ` : ""}
+                                <div class="jf-hover-title" dir="auto">
                                     ${escapeHtml(item.Name || "")}
                                 </div>
 
@@ -3643,7 +3350,7 @@
                                         : ""
                                 }
 
-                                <div class="jf-hover-description">
+                                <div class="jf-hover-description" dir="auto">
                                     ${escapeHtml(item.Overview || "")}
                                 </div>
 
@@ -3697,6 +3404,15 @@
 
                     `;
 
+                    if (DARK_MODE) {
+                        const media = state.hover.querySelector(".jf-hover-media");
+                        const title = state.hover.querySelector(".jf-hover-title");
+                        media.appendChild(title);
+                        const meta = state.hover.querySelector(".jf-hover-meta");
+                        const description = state.hover.querySelector(".jf-hover-description");
+                        description.before(meta);
+                    }
+
                     const backdropEl =
                         state.hover.querySelector(
                             ".jf-hover-backdrop"
@@ -3706,7 +3422,7 @@
                         backdropEl &&
                         backdrop
                     ) {
-                        if (isSafeHoverImageUrl(backdrop)) {
+                        if (isLocalMediaUrl(backdrop)) {
                             backdropEl.style.backgroundImage =
                                 `url("${backdrop}")`;
                         }
@@ -3854,6 +3570,7 @@
     }
 
     async function showHover(card) {
+        if (!card.isConnected || !card.matches(CARD_SELECTOR) || JF_HOVER_SIGNAL.aborted) return;
 
         if (shouldDisableCinemaHoverRuntime()) {
             disableCinemaHoverRuntime("showHover");
@@ -3899,6 +3616,7 @@
             await ensureContent(state);
 
         if (
+            !card.isConnected || !syncSession() || card.dataset.id !== state.itemId ||
             loadToken !== globalLoadToken ||
             !ok ||
             activeState !== state ||
@@ -3918,6 +3636,7 @@
             }
 
             state.isOpen = true;
+            state.hover.inert = false;
 
             state.hover.classList.add(
                 "jf-hover-visible"
@@ -4017,36 +3736,17 @@
         });
     }
 
+    let bindFrame = 0;
     function scheduleBindCards() {
-        if (shouldDisableCinemaHoverRuntime()) {
-            disableCinemaHoverRuntime("scheduleBindCards");
-            return;
-        }
-
-        bindCards();
-
-        setTimeout(
-            bindCards,
-            250
-        );
-
-        setTimeout(
-            bindCards,
-            800
-        );
-
-        setTimeout(
-            bindCards,
-            2000
-        );
-
-        setTimeout(
-            bindCards,
-            5000
-        );
+        if (bindFrame || !PLUGIN_CONFIG_LOADED || JF_HOVER_SIGNAL.aborted) return;
+        bindFrame = requestAnimationFrame(() => {
+            bindFrame = 0;
+            bindCards();
+        });
     }
 
     function bindCards() {
+        if (JF_HOVER_SIGNAL.aborted) return;
         if (shouldDisableCinemaHoverRuntime()) {
             disableCinemaHoverRuntime("bindCards");
             return;
@@ -4064,19 +3764,16 @@
 
         cleanupDisconnectedStates();
 
-        const cards =
-            document.querySelectorAll(
-                '.card[data-type="Movie"]:not([data-hoverBound]), .card[data-type="Series"]:not([data-hoverBound]), .card[data-type="Series"]:not([data-hoverBound])'
-            );
-
-        cards.forEach(card => {
-            card.dataset.hoverBound =
-                "true";
+        document.querySelectorAll(CARD_SELECTOR).forEach(card => {
+            card.dataset.hoverBound = "true";
+            if (boundCards.has(card)) return;
+            boundCards.add(card);
 
             on(
                 card,
                 "mouseenter",
                 event => {
+                    if (!card.matches(CARD_SELECTOR)) return;
                     if (shouldDisableCinemaHoverRuntime()) {
                         disableCinemaHoverRuntime("mouseenter");
                         return;
@@ -4199,6 +3896,8 @@
 
             if (shouldDisableCinemaHoverRuntime()) {
                 disableCinemaHoverRuntime("resize");
+            } else {
+                scheduleBindCards();
             }
         }
     );
@@ -4208,6 +3907,8 @@
         "hashchange",
         () => {
             destroyAllHovers();
+            syncSession();
+            scheduleBindCards();
         }
     );
 
@@ -4229,33 +3930,25 @@
         }
     );
 
-    const observer =
-        new MutationObserver(() => {
-            if (PLUGIN_CONFIG_LOADED) {
-                if (shouldDisableCinemaHoverRuntime()) {
-                    disableCinemaHoverRuntime("mutation");
-                    return;
-                }
-
-                bindCards();
+    // Jellyfin can append or recycle cards long after the initial page load.
+    const observer = new MutationObserver(records => {
+        for (const change of records) {
+            if (change.type === "attributes" && change.target.matches(".card") ||
+                [...change.addedNodes, ...change.removedNodes].some(node =>
+                    node.nodeType === 1 && (node.matches(".card") || node.querySelector(".card")))) {
+                scheduleBindCards();
+                break;
             }
-        });
-
-if (false) {
-    observer.observe(
-        document.body,
-        {
-            childList: true,
-            subtree: true
         }
-    );
-}
+    });
 
     JF_HOVER_SIGNAL.addEventListener(
         "abort",
         () => {
             try {
                 observer.disconnect();
+                cancelAnimationFrame(bindFrame);
+                clearTimeout(retryTimer);
             } catch {}
 
             destroyAllHovers();
@@ -4272,16 +3965,19 @@ if (false) {
         { once: true }
     );
 
-    async function bootCinemaHover() {
-
-        await waitForCinemaHoverRuntime();
-        await loadCinemaHoverPluginConfig();
-
-        if (shouldDisableCinemaHoverRuntime()) {
-            disableCinemaHoverRuntime("boot");
+    let retryTimer;
+    async function bootCinemaHover(attempt = 0) {
+        if (JF_HOVER_SIGNAL.aborted) return;
+        if (syncSession()) await loadCinemaHoverPluginConfig();
+        if (JF_HOVER_SIGNAL.aborted) return;
+        if (!PLUGIN_CONFIG_LOADED) {
+            if (attempt < 10) retryTimer = setTimeout(() => bootCinemaHover(attempt + 1), Math.min(3000, 250 * (attempt + 1)));
             return;
         }
-
+        if (!PLUGIN_ENABLED) return;
+        observer.observe(document.body, {
+            subtree: true, childList: true, attributeFilter: ["data-id", "data-type"]
+        });
         scheduleBindCards();
     }
 
@@ -4295,7 +3991,7 @@ if (false) {
                 mobileLayout: isMobileLayout(),
                 innerWidth: window.innerWidth,
                 disabled: shouldDisableCinemaHoverRuntime(),
-                hoverBound: document.querySelectorAll("[data-hoverBound]").length,
+                hoverBound: document.querySelectorAll("[data-hover-bound]").length,
                 hoverPanels: document.querySelectorAll(".jf-hoverTrailer").length,
                 visibleHoverPanels: document.querySelectorAll(".jf-hoverTrailer.jf-hover-visible").length
             };
@@ -4303,40 +3999,6 @@ if (false) {
     }
 
     bootCinemaHover();
-
-    window.addEventListener(
-        "hashchange",
-        () => {
-            if (DEBUG_HOVER) {
-                console.log(
-                    "[CinemaHover] schedule bind after hashchange"
-                );
-            }
-
-            setTimeout(
-                scheduleBindCards,
-                800
-            );
-        },
-        { passive: true }
-    );
-
-    window.addEventListener(
-        "hashchange",
-        () => {
-            if (DEBUG_HOVER) {
-                console.log(
-                    "[CinemaHover] schedule bind after hashchange"
-                );
-            }
-
-            setTimeout(
-                scheduleBindCards,
-                800
-            );
-        },
-        { passive: true }
-    );
 
     /* =========================
        CSS
@@ -4354,7 +4016,10 @@ if (false) {
 
             position:fixed !important;
 
-            z-index:900 !important;
+            --jf-hover-surface:#fff;
+            --jf-hover-text:#111;
+            --jf-hover-secondary:#4d4d4d;
+            --jf-hover-muted:#5f5f5f;
 
             opacity:0;
 
@@ -4374,7 +4039,7 @@ if (false) {
 
             overflow:hidden;
 
-            background:#ffffff;
+            background:var(--jf-hover-surface);
 
             box-shadow:
                 0 28px 70px rgba(0,0,0,.45);
@@ -4386,7 +4051,13 @@ if (false) {
                 opacity;
         }
 
-        .jf-hover-visible{
+        /* Explicit pointer-events on media and buttons must not outlive the panel. */
+        .jf-hoverTrailer:not(.jf-hover-visible),
+        .jf-hoverTrailer:not(.jf-hover-visible) * {
+            pointer-events:none !important;
+        }
+
+        .jf-hoverTrailer.jf-hover-visible{
 
             opacity:1;
 
@@ -4397,11 +4068,53 @@ if (false) {
                 translateY(0);
         }
 
+        .jf-hoverTrailer.jf-hover-dark {
+            color-scheme:dark;
+            --jf-hover-surface:#191a1e;
+            --jf-hover-text:#f6f7fa;
+            --jf-hover-secondary:#d3d5db;
+            --jf-hover-muted:#b8bdc9;
+        }
+
+        .jf-hover-dark .jf-hover-media::after {
+            content:"";
+            position:absolute;
+            inset:30% 0 0;
+            background:linear-gradient(transparent, rgba(0,0,0,.92));
+            pointer-events:none;
+        }
+
+        .jf-hover-dark .jf-hover-title {
+            position:absolute;
+            inset:auto 72px 14px 18px;
+            z-index:6;
+            display:-webkit-box;
+            -webkit-box-orient:vertical;
+            -webkit-line-clamp:2;
+            overflow:hidden;
+            text-shadow:0 1px 4px #000;
+            pointer-events:none;
+        }
+
+        .jf-hover-dark .jf-hover-content {
+            padding-top:12px;
+        }
+
+        .jf-hover-dark .jf-hover-meta {
+            color:var(--jf-hover-text);
+            margin-bottom:8px;
+        }
+
+        .jf-hover-dark .jf-hover-description {
+            color:var(--jf-hover-secondary);
+            margin-bottom:0;
+        }
+
         .jf-hover-inner{
 
             position:relative;
 
-            background:#ffffff;
+            background:var(--jf-hover-surface);
         }
 
         .jf-hover-media{
@@ -4526,9 +4239,15 @@ if (false) {
             pointer-events:auto;
         }
 
-        .jf-hover-title{
+        .jf-hover-episode {
+            color:var(--jf-hover-secondary);
+            font-size:.9rem;
+            font-weight:600;
+            margin-bottom:5px;
+        }
 
-            color:#111;
+        .jf-hover-title{
+            color:var(--jf-hover-text);
 
             font-size:1.2rem;
 
@@ -4541,7 +4260,7 @@ if (false) {
 
         .jf-hover-director{
 
-            color:#4d4d4d;
+            color:var(--jf-hover-secondary);
 
             font-size:.95rem;
 
@@ -4550,7 +4269,7 @@ if (false) {
 
         .jf-hover-description{
 
-            color:#111;
+            color:var(--jf-hover-text);
 
             font-size:.93rem;
 
@@ -4579,7 +4298,7 @@ if (false) {
 
             gap:10px;
 
-            color:#5f5f5f;
+            color:var(--jf-hover-muted);
 
             font-size:.9rem;
 

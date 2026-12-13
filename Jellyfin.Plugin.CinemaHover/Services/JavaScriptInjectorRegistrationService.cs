@@ -62,15 +62,7 @@ public sealed class JavaScriptInjectorRegistrationService : BackgroundService
 
     private bool TryRegister()
     {
-        if (Plugin.Instance?.Configuration.AutoRegisterWithJavaScriptInjector != true)
-        {
-            _logger.LogInformation(
-                "[CinemaHover] JavaScript Injector auto-registration disabled."
-            );
-
-            return true;
-        }
-
+        var autoRegister = Plugin.Instance?.Configuration.AutoRegisterWithJavaScriptInjector == true;
         var serviceType =
             FindType(
                 "Jellyfin.Plugin.JavaScriptInjector.Services.IJavaScriptRegistrationService"
@@ -83,15 +75,13 @@ public sealed class JavaScriptInjectorRegistrationService : BackgroundService
 
         if (serviceType is null || payloadType is null)
         {
-            return false;
+            return !autoRegister;
         }
 
-        var service =
-            _serviceProvider.GetService(serviceType);
-
+        var service = _serviceProvider.GetService(serviceType);
         if (service is null)
         {
-            return false;
+            return !autoRegister;
         }
 
         var payload =
@@ -129,6 +119,12 @@ public sealed class JavaScriptInjectorRegistrationService : BackgroundService
             "UnregisterAllScriptsFromPlugin",
             pluginId
         );
+
+        if (!autoRegister)
+        {
+            _logger.LogInformation("[CinemaHover] Automatic loader disabled.");
+            return true;
+        }
 
         var result =
             InvokeOptional(
@@ -240,6 +236,7 @@ public sealed class JavaScriptInjectorRegistrationService : BackgroundService
     "use strict";
 
     const VERSION = {{versionLiteral}};
+    const root = new URL("../CinemaHover/", window.location.href);
 
     function loadCinemaHoverCss() {
         if (document.getElementById("cinema-hover-css")) {
@@ -249,7 +246,7 @@ public sealed class JavaScriptInjectorRegistrationService : BackgroundService
         const link = document.createElement("link");
         link.id = "cinema-hover-css";
         link.rel = "stylesheet";
-        link.href = "/CinemaHover/style.css?v=" + encodeURIComponent(VERSION);
+        link.href = new URL("style.css?v=" + encodeURIComponent(VERSION), root).href;
 
         document.head.appendChild(link);
     }
@@ -261,7 +258,7 @@ public sealed class JavaScriptInjectorRegistrationService : BackgroundService
 
         const script = document.createElement("script");
         script.id = "cinema-hover-client";
-        script.src = "/CinemaHover/client.js?v=" + encodeURIComponent(VERSION);
+        script.src = new URL("client.js?v=" + encodeURIComponent(VERSION), root).href;
         script.defer = true;
 
         script.onload = function () {

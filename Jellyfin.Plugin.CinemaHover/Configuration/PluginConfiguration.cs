@@ -6,6 +6,8 @@ public class PluginConfiguration : BasePluginConfiguration
 {
     public bool Enabled { get; set; } = true;
 
+    public bool DarkMode { get; set; } = false;
+
     public bool EnableLocalTrailers { get; set; } = false;
 
     public bool EnableYouTubeTrailers { get; set; } = false;
@@ -28,9 +30,9 @@ public class PluginConfiguration : BasePluginConfiguration
 
     public string VideoPreloadMode { get; set; } = "none";
 
-    public string InterfaceLanguage { get; set; } = "fr";
+    public string InterfaceLanguage { get; set; } = "auto";
 
-    public string NativeLanguage { get; set; } = "fr";
+    public string NativeLanguage { get; set; } = "auto";
 
     public string LanguageSeparator { get; set; } = " • ";
 
