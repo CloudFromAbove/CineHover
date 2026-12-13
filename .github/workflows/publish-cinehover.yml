@@ -1,0 +1,63 @@
+name: Publish verified CineHover beta
+
+on:
+  push:
+    branches: [main]
+    paths: ['release.json']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cinehover-beta-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'CloudFromAbove/CineHover' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Fetch and verify the catalog packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=$(jq -er '.tag | select(test("^v[0-9]+[.][0-9]+[.][0-9]+-beta$"))' release.json)
+          ref=$(jq -er '.packages | select(test("^[a-f0-9]{40}$"))' release.json)
+          sums=$(jq -er '.sha256sums | select(test("^[a-f0-9]{64}$"))' release.json)
+          root="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$ref/$tag"
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+          version="${tag#v}"
+          assembly="${version%-beta}.0"
+          mkdir -p dist
+          cd dist
+          for name in SHA256SUMS "RELEASE_NOTES-$tag.md" CineHover-"$version"-Jellyfin-{10.11,12.4}-catalog.{zip,spdx.json}; do
+            curl --fail --silent --show-error --retry 3 "$root/$name" -o "$name"
+          done
+          echo "$sums  SHA256SUMS" | sha256sum --check -
+          sha256sum --check --strict SHA256SUMS
+          for archive in *.zip; do
+            grep -Fq "  $archive" SHA256SUMS
+            unzip -t "$archive"
+            checksum=$(md5sum "$archive" | cut -d' ' -f1)
+            jq -e --arg url "$root/$archive" --arg md5 "$checksum" --arg version "$assembly" \
+              'any(.[0].versions[]; .version == $version and .sourceUrl == $url and .checksum == $md5)' ../manifest.json
+          done
+
+      - name: Publish the prerelease with its verified assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $TAG already exists."
+            exit 0
+          fi
+          gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --prerelease --title "CineHover $TAG" \
+            --notes-file "dist/RELEASE_NOTES-$TAG.md"
