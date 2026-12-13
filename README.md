@@ -37,6 +37,14 @@ It brings trailers, backdrop previews, metadata, production flags and compact la
 >
 > The plugin is usable and installable through the Jellyfin plugin repository manifest, but some bugs and edge cases remain. Feedback, issue reports and compatibility testing are welcome.
 
+## Recent updates
+
+- **[0.2.2-beta](CHANGELOG.md)** · Preview in [PR #8](https://github.com/CloudFromAbove/CineHover/pull/8). Adds a Jellyfin 12.4 build, 13 languages, dark panels, mixed-library episode previews and administrator-only settings changes. Includes fixes for hover controls and servers under a base path.
+- **[0.2.1-beta](https://github.com/CloudFromAbove/CineHover/releases/tag/v0.2.1-beta)** · Fixed package layout and mobile behavior.
+- **[0.2.0-beta](https://github.com/CloudFromAbove/CineHover/releases/tag/v0.2.0-beta)** · First catalog beta with trailers, language badges and automatic script registration.
+
+[Full changelog and upgrade notes](CHANGELOG.md)
+
 ## 🚀 Quick Start
 
 ### 1. Install the required companion plugins
@@ -51,7 +59,7 @@ Required:
 > [!IMPORTANT]
 > **Jellyfin 10.11+ is required.**
 >
-> CineHover is currently built for Jellyfin 10.11 and newer.
+> Use the matching build for your server. The 12.4 preview is a manual install. See the [upgrade notes](CHANGELOG.md) before using the catalog.
 
 ### 2. Add the CineHover plugin repository
 
@@ -157,7 +165,7 @@ If it does not appear, see [Troubleshooting](#%EF%B8%8F-troubleshooting).
 
 ### ⚙️ Configuration
 
-- French and English settings interface
+- 13 languages for settings and preview controls
 - Optional dark hover panels under **General** (light by default). Save and reload Jellyfin Web to apply.
 - Configurable open / close delays
 - Hover safe margin and z-index adjustment
@@ -186,14 +194,11 @@ The hover panel can display:
 
 ## 🌍 Available languages
 
-CineHover currently supports two interface languages:
+Choose **Language → Interface language** to follow Jellyfin Web automatically or select a fixed language. Existing preferences are preserved. This setting applies to the whole server. Automatic mode follows each client’s language.
 
-| Language | Status |
-|---|---:|
-| French | ✅ Available |
-| English | ✅ Available |
+Français · English · Español · Deutsch · Italiano · Português · Nederlands · Polski · Русский · العربية · 简体中文 · 日本語 · 한국어
 
-The language setting affects the plugin configuration interface and hover labels.
+**Track language** determines which audio and subtitle tracks the badges describe. Automatic mode follows the interface. Jellyfin supplies film titles and descriptions.
 
 ### Language badges
 
@@ -214,7 +219,8 @@ CineHover also displays compact media-language badges based on Jellyfin audio an
 
 | Jellyfin version | Support |
 |---|---:|
-| 10.11+ | ✅ Supported |
+| 12.4 | Tested on 12.4.0 with File Transformation 3.0.3.0 and JavaScript Injector 3.4.0.0 |
+| 10.11 | Tested on 10.11.11 |
 | 10.10 and older | ❌ Not supported |
 
 ### Jellyfin clients
@@ -272,7 +278,8 @@ If automatic registration does not work, you can manually add this loader to Jav
 (function () {
     "use strict";
 
-    const VERSION = "manual-loader";
+    const VERSION = "manual-loader-0.2.2";
+    const root = new URL("../CinemaHover/", window.location.href);
 
     function loadCinemaHoverCss() {
         if (document.getElementById("cinema-hover-css")) {
@@ -282,7 +289,7 @@ If automatic registration does not work, you can manually add this loader to Jav
         const link = document.createElement("link");
         link.id = "cinema-hover-css";
         link.rel = "stylesheet";
-        link.href = "/CinemaHover/style.css?v=" + encodeURIComponent(VERSION);
+        link.href = new URL("style.css?v=" + encodeURIComponent(VERSION), root).href;
         document.head.appendChild(link);
     }
 
@@ -293,7 +300,7 @@ If automatic registration does not work, you can manually add this loader to Jav
 
         const script = document.createElement("script");
         script.id = "cinema-hover-client";
-        script.src = "/CinemaHover/client.js?v=" + encodeURIComponent(VERSION);
+        script.src = new URL("client.js?v=" + encodeURIComponent(VERSION), root).href;
         script.defer = true;
         document.head.appendChild(script);
     }
@@ -402,22 +409,23 @@ Check the following:
 
 ## 🧑‍💻 Development
 
-Build:
+Run from the repository root with the matching .NET SDK.
 
 ```bash
-dotnet clean ./Jellyfin.Plugin.CinemaHover.csproj
-dotnet build ./Jellyfin.Plugin.CinemaHover.csproj
+# Jellyfin 10.11 with .NET 9
+dotnet build Jellyfin.Plugin.CinemaHover -c Release
+
+# Jellyfin 12.4 with .NET 10
+dotnet build Jellyfin.Plugin.CinemaHover -c Release -p:JellyfinMajor=12
 ```
 
-Release build:
-
-```bash
-dotnet build ./Jellyfin.Plugin.CinemaHover.csproj -c Release
-```
+The two DLLs have the same filename. Keep the outputs under `net9.0` and `net10.0` separate.
 
 ---
 
 ## 🔐 Security notes
+
+The settings endpoint requires authentication for reads and Jellyfin administrator privileges for writes. The web client uses Jellyfin’s session.
 
 CineHover does not intentionally embed:
 

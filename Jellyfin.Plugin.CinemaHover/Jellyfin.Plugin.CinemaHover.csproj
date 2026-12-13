@@ -1,20 +1,24 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <FileVersion>0.2.1.0</FileVersion>
-    <AssemblyVersion>0.2.1.0</AssemblyVersion>
-    <Version>0.2.1-beta</Version>
-    <TargetFramework>net9.0</TargetFramework>
+    <FileVersion>0.2.2.0</FileVersion>
+    <AssemblyVersion>0.2.2.0</AssemblyVersion>
+    <Version>0.2.2-beta</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <TargetFramework Condition="'$(JellyfinMajor)' != '12'">net9.0</TargetFramework>
+    <TargetFramework Condition="'$(JellyfinMajor)' == '12'">net10.0</TargetFramework>
+    <JellyfinVersion Condition="'$(JellyfinMajor)' != '12'">10.11.8</JellyfinVersion>
+    <JellyfinVersion Condition="'$(JellyfinMajor)' == '12'">12.4.0</JellyfinVersion>
     <AssemblyName>Jellyfin.Plugin.CinemaHover</AssemblyName>
     <RootNamespace>Jellyfin.Plugin.CinemaHover</RootNamespace>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <Nullable>enable</Nullable>
-      <NoWarn>$(NoWarn);1591</NoWarn>
+    <NoWarn>$(NoWarn);1591</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Jellyfin.Controller" Version="10.11.8" />
-    <PackageReference Include="Jellyfin.Model" Version="10.11.8" />
+    <PackageReference Include="Jellyfin.Controller" Version="$(JellyfinVersion)" />
+    <PackageReference Include="Jellyfin.Model" Version="$(JellyfinVersion)" />
   </ItemGroup>
 
 <ItemGroup>

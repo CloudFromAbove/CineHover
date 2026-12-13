@@ -170,9 +170,9 @@
                             Préchargement vidéo
                         </label>
                         <select is="emby-select" id="VideoPreloadMode">
-                            <option value="none">none</option>
-                            <option value="metadata">metadata</option>
-                            <option value="auto">auto</option>
+                            <option value="none" data-i18n="none">none</option>
+                            <option value="metadata" data-i18n="metadata">metadata</option>
+                            <option value="auto" data-i18n="auto">auto</option>
                         </select>
                     </div>
 
@@ -228,8 +228,20 @@
                             Langue de l’interface
                         </label>
                         <select is="emby-select" id="InterfaceLanguage">
-                            <option value="fr">Français</option>
-                            <option value="en">English</option>
+                            <option value="auto" data-i18n="auto">Automatique</option>
+                            <option value="fr" lang="fr" dir="auto">Français</option>
+                            <option value="en" lang="en" dir="auto">English</option>
+                            <option value="es" lang="es" dir="auto">Español</option>
+                            <option value="de" lang="de" dir="auto">Deutsch</option>
+                            <option value="it" lang="it" dir="auto">Italiano</option>
+                            <option value="pt" lang="pt" dir="auto">Português</option>
+                            <option value="nl" lang="nl" dir="auto">Nederlands</option>
+                            <option value="pl" lang="pl" dir="auto">Polski</option>
+                            <option value="ru" lang="ru" dir="auto">Русский</option>
+                            <option value="ar" lang="ar" dir="auto">العربية</option>
+                            <option value="zh" lang="zh" dir="auto">简体中文</option>
+                            <option value="ja" lang="ja" dir="auto">日本語</option>
+                            <option value="ko" lang="ko" dir="auto">한국어</option>
                         </select>
                     </div>
 
@@ -242,14 +254,26 @@
                             Langue native
                         </label>
                         <select is="emby-select" id="NativeLanguage">
-                            <option value="fr">Français</option>
-                            <option value="en">English</option>
+                            <option value="auto" data-i18n="auto">Automatique</option>
+                            <option value="fr" lang="fr" dir="auto">Français</option>
+                            <option value="en" lang="en" dir="auto">English</option>
+                            <option value="es" lang="es" dir="auto">Español</option>
+                            <option value="de" lang="de" dir="auto">Deutsch</option>
+                            <option value="it" lang="it" dir="auto">Italiano</option>
+                            <option value="pt" lang="pt" dir="auto">Português</option>
+                            <option value="nl" lang="nl" dir="auto">Nederlands</option>
+                            <option value="pl" lang="pl" dir="auto">Polski</option>
+                            <option value="ru" lang="ru" dir="auto">Русский</option>
+                            <option value="ar" lang="ar" dir="auto">العربية</option>
+                            <option value="zh" lang="zh" dir="auto">简体中文</option>
+                            <option value="ja" lang="ja" dir="auto">日本語</option>
+                            <option value="ko" lang="ko" dir="auto">한국어</option>
                         </select>
                         <div
                             class="fieldDescription"
                             data-i18n="nativeLanguageHelp"
                         >
-                            Définit les badges du hover : VF/VOST/VO ou Dub/Sub/Original.
+                            Les badges indiquent les pistes audio et les sous-titres disponibles dans cette langue.
                         </div>
                     </div>
 
@@ -263,7 +287,7 @@
                         </label>
                         <input
                             is="emby-input"
-                            id="LanguageSeparator"
+                            id="LanguageSeparator" maxlength="32"
                             type="text"
                         >
                     </div>
@@ -327,7 +351,7 @@
 
                 </div>
 
-                <br>
+                <p id="cinemaHoverStatus" role="status" aria-live="polite"></p>
 
                 <button
                     is="emby-button"
@@ -410,5 +434,5 @@
         }
     </style>
 
-    <script src="/web/ConfigurationPage?name=cinemahoverjs"></script>
+    <script src="./ConfigurationPage?name=cinemahoverjs"></script>
 </div>

@@ -30,9 +30,9 @@ public class PluginConfiguration : BasePluginConfiguration
 
     public string VideoPreloadMode { get; set; } = "none";
 
-    public string InterfaceLanguage { get; set; } = "fr";
+    public string InterfaceLanguage { get; set; } = "auto";
 
-    public string NativeLanguage { get; set; } = "fr";
+    public string NativeLanguage { get; set; } = "auto";
 
     public string LanguageSeparator { get; set; } = " • ";
 

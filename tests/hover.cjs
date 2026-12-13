@@ -52,6 +52,18 @@ async function fixture(t, options = {}, admin = false) {
         return route.abort();
     });
     await page.goto('http://cinehover.test/');
+    await page.evaluate(() => {
+        window.ApiClient = {
+            getUrl: path => new URL('/' + path, location.origin).href,
+            getJSON: url => fetch(url).then(r => r.json()),
+            ajax: async opts => {
+                const response = await fetch(opts.url, {
+                    method: opts.type, body: opts.data, headers: { 'Content-Type': opts.contentType }
+                });
+                if (!response.ok) throw new Error('Unable to save');
+            }
+        };
+    });
     if (admin) {
         await page.addScriptTag({ path: asset('Pages/cinemahover.js') });
         await page.waitForFunction(() => document.getElementById('Enabled').checked);
@@ -65,6 +77,7 @@ async function fixture(t, options = {}, admin = false) {
                 ParentIndexNumber: 0, IndexNumber: 2, ImageTags: { Primary: 'still' } }
         };
         window.ApiClient = {
+            ...window.ApiClient,
             getCurrentUserId: () => 'user',
             getItem: async (_, id) => ({ Id: id, ...items[id] }),
             getLocalTrailers: async (_, id) => id === 'film' ? [{ Id: 'clip' }] : [],
@@ -180,4 +193,73 @@ test('modal and mobile layouts suppress previews', async t => {
     await page.mouse.move(220, 210);
     await page.waitForTimeout(250);
     assert.equal(await page.locator('.jf-hoverTrailer').count(), 0);
+});
+
+test('all translations cover the form and persist the loader setting', async t => {
+    const { page, config } = await fixture(t, { AutoRegisterWithJavaScriptInjector: true }, true);
+    const locales = ['fr', 'en', 'es', 'de', 'it', 'pt', 'nl', 'pl', 'ru', 'ar', 'zh', 'ja', 'ko'];
+    const translations = new Set();
+    for (const code of locales) {
+        await page.locator('#InterfaceLanguage').selectOption(code, { force: true });
+        await page.locator('#NativeLanguage').selectOption(code, { force: true });
+        assert.equal(await page.locator('#cinemaHoverConfigPage').getAttribute('lang'), code);
+        assert.equal(await page.locator('#cinemaHoverConfigPage').getAttribute('dir'), code === 'ar' ? 'rtl' : 'ltr');
+        assert.equal(await page.locator('[data-i18n]').evaluateAll(nodes => nodes.every(n => n.textContent.trim())), true);
+        translations.add((await page.locator('[data-i18n]').allTextContents()).join('|'));
+    }
+    assert.equal(translations.size, locales.length);
+    await page.evaluate(() => {
+        document.querySelector('#AutoRegisterWithJavaScriptInjector').checked = false;
+        document.querySelector('form').requestSubmit();
+    });
+    await page.waitForFunction(() => document.querySelector('#cinemaHoverStatus').textContent);
+    assert.equal(config().AutoRegisterWithJavaScriptInjector, false);
+    assert.equal(config().NativeLanguage, 'ko');
+    assert.equal(config().InterfaceLanguage, 'ko');
+});
+
+test('new cards, regional locales and track badges work without a page reload', async t => {
+    const page = await fixture(t, { InterfaceLanguage: 'auto', NativeLanguage: 'auto' });
+    await page.evaluate(() => {
+        document.documentElement.lang = 'es-MX';
+        window.ApiClient.getItem = async () => ({ Id: 'film', Type: 'Movie', Name: 'Sol', OriginalLanguage: 'eng',
+            MediaStreams: [{ Type: 'Audio', Language: 'eng' }, { Type: 'Subtitle', Language: 'spa' }] });
+        document.querySelector('[data-id=film]').replaceWith(document.querySelector('[data-id=film]').cloneNode(true));
+        document.querySelector('[data-id=film]').removeAttribute('data-hover-bound');
+    });
+    await page.addScriptTag({ path: asset('Web/cinema-hover.client.js') });
+    await page.waitForSelector('[data-id=film][data-hover-bound]');
+    await page.evaluate(() => {
+        const card = document.querySelector('[data-id=film]');
+        const late = card.cloneNode(true);
+        late.removeAttribute('data-hover-bound');
+        card.replaceWith(late);
+    });
+    await page.waitForSelector('[data-id=film][data-hover-bound]');
+    await open(page, 220);
+    assert.equal(await page.locator(panel).getAttribute('lang'), 'es');
+    assert.match(await page.locator(panel).textContent(), /Subtítulos/);
+});
+
+test('account changes discard cached previews and off-site artwork', async t => {
+    const page = await fixture(t);
+    await open(page, 220);
+    await leave(page);
+    await page.evaluate(() => {
+        window.ApiClient.getCurrentUserId = () => 'viewer';
+        window.ApiClient.getItem = async () => ({ Id: 'film', Name: 'New viewer', Type: 'Movie', ImageTags: { Primary: 'still' } });
+        window.ApiClient.getImageUrl = () => 'https://artwork.invalid/image.jpg';
+    });
+    await open(page, 220);
+    assert.match(await page.locator(panel).textContent(), /New viewer/);
+    assert.equal(await page.locator(panel + ' video').getAttribute('poster'), '');
+});
+
+test('failed save is visible and keeps the previous configuration', async t => {
+    const { page, config } = await fixture(t, { InterfaceLanguage: 'en', DarkMode: true }, true);
+    await page.evaluate(() => { window.ApiClient.ajax = async () => { throw new Error(); }; });
+    await page.uncheck('#DarkMode');
+    await page.locator('form').evaluate(form => form.requestSubmit());
+    assert.match(await page.locator('#cinemaHoverStatus').textContent(), /Unable to save/);
+    assert.equal(config().DarkMode, true);
 });
