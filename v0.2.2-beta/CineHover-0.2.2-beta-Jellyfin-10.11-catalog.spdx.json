@@ -1,0 +1,952 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "CineHover 0.2.2-beta for Jellyfin 10.11",
+  "documentNamespace": "https://github.com/CloudFromAbove/CineHover/sbom/41d8ee3c220aaa0048ad50da91dd63124dfc3e5c723fb9b3d9ad7ca35c5da3f4",
+  "creationInfo": {
+    "created": "2026-12-13T12:36:00Z",
+    "creators": [
+      "Tool: CineHover-package-inventory-1"
+    ]
+  },
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-0",
+      "name": "Jellyfin.Plugin.CinemaHover",
+      "versionInfo": "0.2.2-beta",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "homepage": "https://github.com/CloudFromAbove/CineHover/tree/90c163a109cc86466f2c89db8472e494a78c8ac8",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "41d8ee3c220aaa0048ad50da91dd63124dfc3e5c723fb9b3d9ad7ca35c5da3f4"
+        }
+      ],
+      "description": "CineHover DLL. Dependencies are references in the .NET build graph. They are not bundled in the ZIP."
+    },
+    {
+      "SPDXID": "SPDXRef-1",
+      "name": "BitFaster.Caching",
+      "versionInfo": "2.5.4",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/BitFaster.Caching@2.5.4"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-2",
+      "name": "Diacritics",
+      "versionInfo": "4.0.17",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Diacritics@4.0.17"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-3",
+      "name": "ICU4N",
+      "versionInfo": "60.1.0-alpha.356",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/ICU4N@60.1.0-alpha.356"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-4",
+      "name": "ICU4N.Transliterator",
+      "versionInfo": "60.1.0-alpha.356",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/ICU4N.Transliterator@60.1.0-alpha.356"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-5",
+      "name": "J2N",
+      "versionInfo": "2.0.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/J2N@2.0.0"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-6",
+      "name": "Jellyfin.Common",
+      "versionInfo": "10.11.8",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Jellyfin.Common@10.11.8"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-7",
+      "name": "Jellyfin.Controller",
+      "versionInfo": "10.11.8",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Jellyfin.Controller@10.11.8"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-8",
+      "name": "Jellyfin.Data",
+      "versionInfo": "10.11.8",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Jellyfin.Data@10.11.8"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-9",
+      "name": "Jellyfin.Database.Implementations",
+      "versionInfo": "10.11.8",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Jellyfin.Database.Implementations@10.11.8"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-10",
+      "name": "Jellyfin.Extensions",
+      "versionInfo": "10.11.8",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Jellyfin.Extensions@10.11.8"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-11",
+      "name": "Jellyfin.MediaEncoding.Keyframes",
+      "versionInfo": "10.11.8",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Jellyfin.MediaEncoding.Keyframes@10.11.8"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-12",
+      "name": "Jellyfin.Model",
+      "versionInfo": "10.11.8",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Jellyfin.Model@10.11.8"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-13",
+      "name": "Jellyfin.Naming",
+      "versionInfo": "10.11.8",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Jellyfin.Naming@10.11.8"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-14",
+      "name": "Microsoft.EntityFrameworkCore",
+      "versionInfo": "9.0.11",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Microsoft.EntityFrameworkCore@9.0.11"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-15",
+      "name": "Microsoft.EntityFrameworkCore.Abstractions",
+      "versionInfo": "9.0.11",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Microsoft.EntityFrameworkCore.Abstractions@9.0.11"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-16",
+      "name": "Microsoft.EntityFrameworkCore.Analyzers",
+      "versionInfo": "9.0.11",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Microsoft.EntityFrameworkCore.Analyzers@9.0.11"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-17",
+      "name": "Microsoft.EntityFrameworkCore.Relational",
+      "versionInfo": "9.0.11",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Microsoft.EntityFrameworkCore.Relational@9.0.11"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-18",
+      "name": "Microsoft.Extensions.Caching.Abstractions",
+      "versionInfo": "9.0.11",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Microsoft.Extensions.Caching.Abstractions@9.0.11"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-19",
+      "name": "Microsoft.Extensions.Caching.Memory",
+      "versionInfo": "9.0.11",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Microsoft.Extensions.Caching.Memory@9.0.11"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-20",
+      "name": "Microsoft.Extensions.Configuration.Abstractions",
+      "versionInfo": "9.0.11",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Microsoft.Extensions.Configuration.Abstractions@9.0.11"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-21",
+      "name": "Microsoft.Extensions.Configuration.Binder",
+      "versionInfo": "9.0.11",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Microsoft.Extensions.Configuration.Binder@9.0.11"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-22",
+      "name": "Microsoft.Extensions.DependencyInjection",
+      "versionInfo": "9.0.11",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Microsoft.Extensions.DependencyInjection@9.0.11"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-23",
+      "name": "Microsoft.Extensions.DependencyInjection.Abstractions",
+      "versionInfo": "9.0.11",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Microsoft.Extensions.DependencyInjection.Abstractions@9.0.11"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-24",
+      "name": "Microsoft.Extensions.Logging",
+      "versionInfo": "9.0.11",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Microsoft.Extensions.Logging@9.0.11"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-25",
+      "name": "Microsoft.Extensions.Logging.Abstractions",
+      "versionInfo": "9.0.11",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Microsoft.Extensions.Logging.Abstractions@9.0.11"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-26",
+      "name": "Microsoft.Extensions.Options",
+      "versionInfo": "9.0.11",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Microsoft.Extensions.Options@9.0.11"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-27",
+      "name": "Microsoft.Extensions.Primitives",
+      "versionInfo": "9.0.11",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Microsoft.Extensions.Primitives@9.0.11"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-28",
+      "name": "Microsoft.NETCore.Platforms",
+      "versionInfo": "1.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Microsoft.NETCore.Platforms@1.1.0"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-29",
+      "name": "Microsoft.NETCore.Targets",
+      "versionInfo": "1.1.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Microsoft.NETCore.Targets@1.1.0"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-30",
+      "name": "NEbml",
+      "versionInfo": "1.1.0.5",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/NEbml@1.1.0.5"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-31",
+      "name": "Polly",
+      "versionInfo": "8.6.5",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Polly@8.6.5"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-32",
+      "name": "Polly.Core",
+      "versionInfo": "8.6.5",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Polly.Core@8.6.5"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-33",
+      "name": "System.Globalization",
+      "versionInfo": "4.3.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/System.Globalization@4.3.0"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-34",
+      "name": "System.Runtime",
+      "versionInfo": "4.3.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/System.Runtime@4.3.0"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-35",
+      "name": "System.Text.Json",
+      "versionInfo": "9.0.11",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/System.Text.Json@9.0.11"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-36",
+      "name": "System.Threading.Tasks.Dataflow",
+      "versionInfo": "9.0.11",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/System.Threading.Tasks.Dataflow@9.0.11"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-0"
+    },
+    {
+      "spdxElementId": "SPDXRef-0",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-7"
+    },
+    {
+      "spdxElementId": "SPDXRef-0",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-12"
+    },
+    {
+      "spdxElementId": "SPDXRef-3",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-5"
+    },
+    {
+      "spdxElementId": "SPDXRef-3",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-19"
+    },
+    {
+      "spdxElementId": "SPDXRef-4",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-3"
+    },
+    {
+      "spdxElementId": "SPDXRef-6",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-12"
+    },
+    {
+      "spdxElementId": "SPDXRef-6",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-20"
+    },
+    {
+      "spdxElementId": "SPDXRef-6",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-23"
+    },
+    {
+      "spdxElementId": "SPDXRef-7",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-1"
+    },
+    {
+      "spdxElementId": "SPDXRef-7",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-6"
+    },
+    {
+      "spdxElementId": "SPDXRef-7",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-11"
+    },
+    {
+      "spdxElementId": "SPDXRef-7",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-12"
+    },
+    {
+      "spdxElementId": "SPDXRef-7",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-13"
+    },
+    {
+      "spdxElementId": "SPDXRef-7",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-20"
+    },
+    {
+      "spdxElementId": "SPDXRef-7",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-21"
+    },
+    {
+      "spdxElementId": "SPDXRef-7",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-36"
+    },
+    {
+      "spdxElementId": "SPDXRef-8",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-9"
+    },
+    {
+      "spdxElementId": "SPDXRef-8",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-24"
+    },
+    {
+      "spdxElementId": "SPDXRef-9",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-17"
+    },
+    {
+      "spdxElementId": "SPDXRef-9",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-31"
+    },
+    {
+      "spdxElementId": "SPDXRef-10",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-2"
+    },
+    {
+      "spdxElementId": "SPDXRef-10",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-4"
+    },
+    {
+      "spdxElementId": "SPDXRef-11",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-25"
+    },
+    {
+      "spdxElementId": "SPDXRef-11",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-30"
+    },
+    {
+      "spdxElementId": "SPDXRef-12",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-8"
+    },
+    {
+      "spdxElementId": "SPDXRef-12",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-10"
+    },
+    {
+      "spdxElementId": "SPDXRef-12",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-25"
+    },
+    {
+      "spdxElementId": "SPDXRef-12",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-33"
+    },
+    {
+      "spdxElementId": "SPDXRef-12",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-35"
+    },
+    {
+      "spdxElementId": "SPDXRef-13",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-6"
+    },
+    {
+      "spdxElementId": "SPDXRef-13",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-12"
+    },
+    {
+      "spdxElementId": "SPDXRef-14",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-15"
+    },
+    {
+      "spdxElementId": "SPDXRef-14",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-16"
+    },
+    {
+      "spdxElementId": "SPDXRef-14",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-19"
+    },
+    {
+      "spdxElementId": "SPDXRef-14",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-24"
+    },
+    {
+      "spdxElementId": "SPDXRef-17",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-14"
+    },
+    {
+      "spdxElementId": "SPDXRef-17",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-19"
+    },
+    {
+      "spdxElementId": "SPDXRef-17",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-20"
+    },
+    {
+      "spdxElementId": "SPDXRef-17",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-24"
+    },
+    {
+      "spdxElementId": "SPDXRef-18",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-27"
+    },
+    {
+      "spdxElementId": "SPDXRef-19",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-18"
+    },
+    {
+      "spdxElementId": "SPDXRef-19",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-23"
+    },
+    {
+      "spdxElementId": "SPDXRef-19",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-25"
+    },
+    {
+      "spdxElementId": "SPDXRef-19",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-26"
+    },
+    {
+      "spdxElementId": "SPDXRef-19",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-27"
+    },
+    {
+      "spdxElementId": "SPDXRef-20",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-27"
+    },
+    {
+      "spdxElementId": "SPDXRef-21",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-20"
+    },
+    {
+      "spdxElementId": "SPDXRef-22",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-23"
+    },
+    {
+      "spdxElementId": "SPDXRef-24",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-22"
+    },
+    {
+      "spdxElementId": "SPDXRef-24",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-25"
+    },
+    {
+      "spdxElementId": "SPDXRef-24",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-26"
+    },
+    {
+      "spdxElementId": "SPDXRef-25",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-23"
+    },
+    {
+      "spdxElementId": "SPDXRef-26",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-23"
+    },
+    {
+      "spdxElementId": "SPDXRef-26",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-27"
+    },
+    {
+      "spdxElementId": "SPDXRef-31",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-32"
+    },
+    {
+      "spdxElementId": "SPDXRef-33",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-28"
+    },
+    {
+      "spdxElementId": "SPDXRef-33",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-29"
+    },
+    {
+      "spdxElementId": "SPDXRef-33",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-34"
+    },
+    {
+      "spdxElementId": "SPDXRef-34",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-28"
+    },
+    {
+      "spdxElementId": "SPDXRef-34",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-29"
+    }
+  ]
+}

@@ -1,0 +1,456 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "CineHover 0.2.2-beta for Jellyfin 12.4",
+  "documentNamespace": "https://github.com/CloudFromAbove/CineHover/sbom/fb2b45774dff2b64636c821da3c07d4f6d6ff02c91ca8890f6ef257ce3dab1ec",
+  "creationInfo": {
+    "created": "2026-12-13T12:36:00Z",
+    "creators": [
+      "Tool: CineHover-package-inventory-1"
+    ]
+  },
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-0",
+      "name": "Jellyfin.Plugin.CinemaHover",
+      "versionInfo": "0.2.2-beta",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "homepage": "https://github.com/CloudFromAbove/CineHover/tree/90c163a109cc86466f2c89db8472e494a78c8ac8",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "fb2b45774dff2b64636c821da3c07d4f6d6ff02c91ca8890f6ef257ce3dab1ec"
+        }
+      ],
+      "description": "CineHover DLL. Dependencies are references in the .NET build graph. They are not bundled in the ZIP."
+    },
+    {
+      "SPDXID": "SPDXRef-1",
+      "name": "Diacritics",
+      "versionInfo": "4.1.8",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Diacritics@4.1.8"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-2",
+      "name": "ICU4N",
+      "versionInfo": "60.1.0-alpha.356",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/ICU4N@60.1.0-alpha.356"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-3",
+      "name": "ICU4N.Transliterator",
+      "versionInfo": "60.1.0-alpha.356",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/ICU4N.Transliterator@60.1.0-alpha.356"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-4",
+      "name": "J2N",
+      "versionInfo": "2.0.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/J2N@2.0.0"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-5",
+      "name": "Jellyfin.Common",
+      "versionInfo": "12.4.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Jellyfin.Common@12.4.0"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-6",
+      "name": "Jellyfin.Controller",
+      "versionInfo": "12.4.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Jellyfin.Controller@12.4.0"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-7",
+      "name": "Jellyfin.Data",
+      "versionInfo": "12.4.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Jellyfin.Data@12.4.0"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-8",
+      "name": "Jellyfin.Database.Implementations",
+      "versionInfo": "12.4.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Jellyfin.Database.Implementations@12.4.0"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-9",
+      "name": "Jellyfin.Extensions",
+      "versionInfo": "12.4.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Jellyfin.Extensions@12.4.0"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-10",
+      "name": "Jellyfin.MediaEncoding.Keyframes",
+      "versionInfo": "12.4.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Jellyfin.MediaEncoding.Keyframes@12.4.0"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-11",
+      "name": "Jellyfin.Model",
+      "versionInfo": "12.4.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Jellyfin.Model@12.4.0"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-12",
+      "name": "Jellyfin.Naming",
+      "versionInfo": "12.4.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Jellyfin.Naming@12.4.0"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-13",
+      "name": "Microsoft.EntityFrameworkCore",
+      "versionInfo": "10.0.14",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Microsoft.EntityFrameworkCore@10.0.14"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-14",
+      "name": "Microsoft.EntityFrameworkCore.Abstractions",
+      "versionInfo": "10.0.14",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Microsoft.EntityFrameworkCore.Abstractions@10.0.14"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-15",
+      "name": "Microsoft.EntityFrameworkCore.Relational",
+      "versionInfo": "10.0.14",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Microsoft.EntityFrameworkCore.Relational@10.0.14"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-16",
+      "name": "NEbml",
+      "versionInfo": "1.1.0.5",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/NEbml@1.1.0.5"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-17",
+      "name": "Polly",
+      "versionInfo": "8.7.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Polly@8.7.0"
+        }
+      ]
+    },
+    {
+      "SPDXID": "SPDXRef-18",
+      "name": "Polly.Core",
+      "versionInfo": "8.7.0",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceType": "purl",
+          "referenceLocator": "pkg:nuget/Polly.Core@8.7.0"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-0"
+    },
+    {
+      "spdxElementId": "SPDXRef-0",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-6"
+    },
+    {
+      "spdxElementId": "SPDXRef-0",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-11"
+    },
+    {
+      "spdxElementId": "SPDXRef-2",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-4"
+    },
+    {
+      "spdxElementId": "SPDXRef-3",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-2"
+    },
+    {
+      "spdxElementId": "SPDXRef-5",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-11"
+    },
+    {
+      "spdxElementId": "SPDXRef-6",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-5"
+    },
+    {
+      "spdxElementId": "SPDXRef-6",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-10"
+    },
+    {
+      "spdxElementId": "SPDXRef-6",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-11"
+    },
+    {
+      "spdxElementId": "SPDXRef-6",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-12"
+    },
+    {
+      "spdxElementId": "SPDXRef-7",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-8"
+    },
+    {
+      "spdxElementId": "SPDXRef-8",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-15"
+    },
+    {
+      "spdxElementId": "SPDXRef-8",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-17"
+    },
+    {
+      "spdxElementId": "SPDXRef-9",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-1"
+    },
+    {
+      "spdxElementId": "SPDXRef-9",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-3"
+    },
+    {
+      "spdxElementId": "SPDXRef-10",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-16"
+    },
+    {
+      "spdxElementId": "SPDXRef-11",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-7"
+    },
+    {
+      "spdxElementId": "SPDXRef-11",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-9"
+    },
+    {
+      "spdxElementId": "SPDXRef-12",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-5"
+    },
+    {
+      "spdxElementId": "SPDXRef-12",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-11"
+    },
+    {
+      "spdxElementId": "SPDXRef-13",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-14"
+    },
+    {
+      "spdxElementId": "SPDXRef-15",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-13"
+    },
+    {
+      "spdxElementId": "SPDXRef-17",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "SPDXRef-18"
+    }
+  ]
+}
