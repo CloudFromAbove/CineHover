@@ -2,12 +2,28 @@
   {
     "guid": "0caebf89-0651-4513-987f-7cb23035e5d5",
     "name": "CineHover",
-    "description": "Cinematic hover previews for Jellyfin movies and series.",
+    "description": "Cinematic hover previews for movie, series and episode cards in Jellyfin Web.",
     "overview": "Adds cinematic hover panels with trailers, metadata, production flags and compact language badges to Jellyfin Web.",
     "owner": "CloudFromAbove",
     "category": "General",
     "imageUrl": "https://raw.githubusercontent.com/CloudFromAbove/CineHover/main/logo/logo.png",
     "versions": [
+      {
+        "version": "0.2.2.0",
+        "changelog": "CineHover 0.2.2-beta for Jellyfin 12.4. Dark panels, series and episode cards, 13 languages, administrator-only settings changes, fixes for audio controls and base URLs. Restart Jellyfin and reload the web client. Use File Transformation 3.0.3.0 on Jellyfin 12.4.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://raw.githubusercontent.com/CloudFromAbove/CineHover/594b14ed760191f7f31d4517d85982677364de72/v0.2.2-beta/CineHover-0.2.2-beta-Jellyfin-12.4-catalog.zip",
+        "checksum": "19eda10b50d7a6c787dd21c27a80c0aa",
+        "timestamp": "2026-12-13T12:45:00Z"
+      },
+      {
+        "version": "0.2.2.0",
+        "changelog": "CineHover 0.2.2-beta for Jellyfin 10.11. Dark panels, series and episode cards, 13 languages, administrator-only settings changes, fixes for audio controls and base URLs. Restart Jellyfin and reload the web client.",
+        "targetAbi": "10.11.8.0",
+        "sourceUrl": "https://raw.githubusercontent.com/CloudFromAbove/CineHover/594b14ed760191f7f31d4517d85982677364de72/v0.2.2-beta/CineHover-0.2.2-beta-Jellyfin-10.11-catalog.zip",
+        "checksum": "6bc57cb2593b388fc2077b0b2fbe8c3c",
+        "timestamp": "2026-12-13T12:45:00Z"
+      },
       {
         "version": "0.2.1.0",
         "changelog": "CineHover 0.2.1-beta: corrected package structure and mobile hover disabling fix.",

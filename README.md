@@ -39,11 +39,13 @@ It brings trailers, backdrop previews, metadata, production flags and compact la
 
 ## Recent updates
 
-- **[0.2.2-beta](CHANGELOG.md)** · Preview in [PR #8](https://github.com/CloudFromAbove/CineHover/pull/8). Adds a Jellyfin 12.4 build, 13 languages, dark panels, mixed-library episode previews and administrator-only settings changes. Includes fixes for hover controls and servers under a base path.
+- **[0.2.2-beta](CHANGELOG.md)** · Published through [PR #8](https://github.com/CloudFromAbove/CineHover/pull/8). Adds a Jellyfin 12.4 build, 13 languages, dark panels, mixed-library episode previews and administrator-only settings changes. Includes fixes for hover controls and servers under a base path.
 - **[0.2.1-beta](https://github.com/CloudFromAbove/CineHover/releases/tag/v0.2.1-beta)** · Fixed package layout and mobile behavior.
 - **[0.2.0-beta](https://github.com/CloudFromAbove/CineHover/releases/tag/v0.2.0-beta)** · First catalog beta with trailers, language badges and automatic script registration.
 
 [Full changelog and upgrade notes](CHANGELOG.md)
+
+**Manual downloads for 0.2.2-beta** · [Jellyfin 12.4](https://raw.githubusercontent.com/CloudFromAbove/CineHover/594b14ed760191f7f31d4517d85982677364de72/v0.2.2-beta/CineHover-0.2.2-beta-Jellyfin-12.4-catalog.zip) · [Jellyfin 10.11](https://raw.githubusercontent.com/CloudFromAbove/CineHover/594b14ed760191f7f31d4517d85982677364de72/v0.2.2-beta/CineHover-0.2.2-beta-Jellyfin-10.11-catalog.zip) · [SHA-256](https://raw.githubusercontent.com/CloudFromAbove/CineHover/594b14ed760191f7f31d4517d85982677364de72/v0.2.2-beta/SHA256SUMS)
 
 ## 🚀 Quick Start
 
@@ -59,7 +61,7 @@ Required:
 > [!IMPORTANT]
 > **Jellyfin 10.11+ is required.**
 >
-> Use the matching build for your server. The 12.4 preview is a manual install. See the [upgrade notes](CHANGELOG.md) before using the catalog.
+> Use the matching build for your server. The catalog includes separate builds for 10.11.8+ and 12.4.0+. See the [upgrade notes](CHANGELOG.md) before using the catalog.
 
 ### 2. Add the CineHover plugin repository
 

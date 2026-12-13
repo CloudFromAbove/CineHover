@@ -4,7 +4,7 @@ The [README](README.md) lists the three most recent versions. This file records 
 
 ## [0.2.2-beta] — 2026-12-13
 
-Preview build for [PR #8](https://github.com/CloudFromAbove/CineHover/pull/8). Jellyfin displays **0.2.2.0**. No database migration or library rescan is needed. The catalog still points to the last published beta.
+Published from [PR #8](https://github.com/CloudFromAbove/CineHover/pull/8). Jellyfin displays **0.2.2.0**. No database migration or library rescan is needed. The [plugin catalog](https://raw.githubusercontent.com/CloudFromAbove/CineHover/main/manifest.json) now serves both builds.
 
 ### What changes from 0.2.1-beta
 
@@ -17,9 +17,9 @@ Preview build for [PR #8](https://github.com/CloudFromAbove/CineHover/pull/8). J
 
 ### Upgrade notes
 
-1. Select the build matching your server. Jellyfin 12.4 uses .NET 10. The separate 10.11 build uses .NET 9. On 12.4, File Transformation 2.5.9.0 failed at startup. Updating it to 3.0.3.0 restored previews with JavaScript Injector 3.4.0.0.
-2. Stop Jellyfin. Move the old CineHover folder outside `plugins`. Back up `plugins/configurations/Jellyfin.Plugin.CinemaHover.xml` and leave the original in place.
-3. Copy the new `CineHover` folder into `plugins`. Start Jellyfin, check for **0.2.2.0 Active** and reload Jellyfin Web. Re-enable the previous folder and restore the saved XML with the server stopped to roll back.
+1. Use the catalog or select the matching ZIP for a manual installation. Jellyfin 12.4.0 uses .NET 10. The separate 10.11 build requires Jellyfin 10.11.8 or later and uses .NET 9. On 12.4, File Transformation 2.5.9.0 failed at startup. Updating it to 3.0.3.0 restored previews with JavaScript Injector 3.4.0.0.
+2. For manual installation, stop Jellyfin. Move the old CineHover folder outside `plugins`. Back up `plugins/configurations/Jellyfin.Plugin.CinemaHover.xml` and leave the original in place.
+3. Extract the matching catalog ZIP directly into `plugins/CineHover/` so that the DLL sits at the top level of that folder. Start Jellyfin, check for **0.2.2.0 Active** and reload Jellyfin Web. Re-enable the previous folder and restore the saved XML with the server stopped to roll back.
 4. Keep one loader active. Restart the server after changing automatic registration. Reload the browser after changing preferences.
 
 ### Verification and limits

@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -59,6 +60,18 @@ def find_plugin_entry(root):
 
 plugin = find_plugin_entry(data)
 versions = plugin.setdefault("versions", [])
+# Catalog-first releases already include one verified archive per supported ABI.
+# The historical workflow picks a single ZIP and supplies its SHA-256. Jellyfin
+# expects an assembly version and MD5, so never overwrite a verified catalog.
+base = version.split("-", 1)[0]
+if not re.fullmatch(r"[0-9]+(?:[.][0-9]+){2,3}", base):
+    raise SystemExit("Expected a numeric release version, optionally with a suffix.")
+version = base + (".0" if base.count(".") == 2 else "")
+if any(entry.get("version") == version for entry in versions):
+    print(f"Catalog already contains {version}. Preserving all ABI-specific entries.")
+    sys.exit(0)
+if not re.fullmatch(r"[0-9a-fA-F]{32}", checksum):
+    raise SystemExit("Jellyfin requires an MD5 checksum. Prepare the versioned catalog first.")
 previous = versions[0] if versions else {}
 
 target_abi = (
@@ -96,4 +109,4 @@ manifest_path.write_text(
 print(f"Manifest mis à jour: {manifest_path}")
 print(f"Version: {version}")
 print(f"URL: {source_url}")
-print(f"SHA256: {checksum}")
+print(f"MD5: {checksum}")
