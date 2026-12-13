@@ -17,7 +17,7 @@
 <h1 align="center">Cinematic hover previews for Jellyfin</h1>
 
 <p align="center">
-CineHover adds cinematic hover panels to Jellyfin movie and series cards.
+CineHover adds cinematic hover panels to Jellyfin movie, series and episode cards.
 </p>
 
 <p align="center">
@@ -138,9 +138,10 @@ If it does not appear, see [Troubleshooting](#%EF%B8%8F-troubleshooting).
 
 ### 🎞️ Elegant and minimalistic hover panels
 
-- Hover panels on movie and series cards; episodes are intentionally excluded
+- Hover panels on movie, series and episode cards, including mixed libraries
 - Trailer or backdrop preview depending on available metadata and settings
 - Metadata display with title, overview, runtime, director and year
+- Episode stills, series titles and season/episode numbers when available
 
 ### ▶️ Trailer support
 
@@ -157,6 +158,7 @@ If it does not appear, see [Troubleshooting](#%EF%B8%8F-troubleshooting).
 ### ⚙️ Configuration
 
 - French and English settings interface
+- Optional dark hover panels under **General** (light by default). Save and reload Jellyfin Web to apply.
 - Configurable open / close delays
 - Hover safe margin and z-index adjustment
 - Debug logs and JavaScript Injector auto-registration toggle
@@ -165,7 +167,7 @@ If it does not appear, see [Troubleshooting](#%EF%B8%8F-troubleshooting).
 <summary><strong>Show detailed behavior</strong></summary>
 
 CineHover loads a frontend script inside Jellyfin Web through JavaScript Injector.  
-The plugin then binds hover behavior to Jellyfin movie and series cards.
+The plugin then binds hover behavior to Jellyfin movie, series and episode cards.
 
 The hover panel can display:
 
@@ -325,9 +327,13 @@ This makes section detection more stable on customized home pages, especially wi
 
 CineHover can also fall back to classic Jellyfin section detection when these markers are not present. This keeps the plugin usable on both standard Jellyfin Web pages and customized pages that expose `data-jf-section` / `jf-section-*` markers.
 
-This system is mainly intended for internal targeting and future customization options. Episodes remain excluded from hover binding even when they appear inside a detected section.
+This system is mainly intended for internal targeting and future customization options. Cards are matched by item type and ID, independently of the library type.
 
 ---
+
+## Browser regression tests
+
+From the repository root, run `npm install --no-save --package-lock=false playwright`, `npx playwright install chromium` and `node --test tests/hover.cjs`. Set `CHROMIUM_PATH` to use an existing Chromium executable. Tests use a mock Jellyfin API and synthetic cards. They do not contact a Jellyfin server.
 
 ## ⚙️ Configuration
 
@@ -335,7 +341,7 @@ CineHover includes several settings tabs:
 
 | Tab | Purpose |
 |---|---|
-| General | Enable/disable CineHover and define basic device behavior |
+| General | Enable CineHover, choose dark panels and configure device behavior |
 | Trailers | Choose local trailers, YouTube trailers or backdrop fallback |
 | Performance | Adjust hover opening delay, closing delay and local trailer lookup cooldown |
 | Language | Choose interface language and native language used for badges |

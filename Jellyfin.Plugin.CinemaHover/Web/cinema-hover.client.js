@@ -64,7 +64,7 @@
     }
 
     document
-        .querySelectorAll("[data-hoverBound]")
+        .querySelectorAll("[data-hover-bound]")
         .forEach(el => {
             delete el.dataset.hoverBound;
         });
@@ -76,6 +76,12 @@
     let DEBUG_HOVER = false;
 
     let PLUGIN_ENABLED = true;
+    let DARK_MODE = false;
+    let HOVER_Z_INDEX = 999999;
+
+    const CARD_SELECTOR =
+        '.card[data-id]:is([data-type="Movie" i], [data-type="Series" i], [data-type="Episode" i])';
+    const boundCards = new WeakSet();
     let ENABLE_LOCAL_TRAILERS = false;
     let ENABLE_YOUTUBE_TRAILERS = false;
     let PREFER_LOCAL_TRAILERS = true;
@@ -192,10 +198,7 @@
     }
 
     function hasCinemaHoverCardsReady() {
-        return (
-            document.querySelectorAll('.card[data-type="Movie"], .card[data-type="Series"]').length > 0 ||
-            document.querySelectorAll('.card[data-type="Series"]').length > 0
-        );
+        return Boolean(document.querySelector(CARD_SELECTOR));
     }
 
     function waitForCinemaHoverRuntime() {
@@ -254,6 +257,10 @@
 
             PLUGIN_ENABLED =
                 config.Enabled !== false;
+
+            DARK_MODE = config.DarkMode === true;
+            const zIndex = getConfigNumber(config, "HoverZIndex", HOVER_Z_INDEX);
+            HOVER_Z_INDEX = Math.max(1, Math.min(999999, Math.trunc(zIndex)));
 
             ENABLE_LOCAL_TRAILERS =
                 config.EnableLocalTrailers === true;
@@ -438,7 +445,7 @@
             .forEach(el => el.remove());
 
         document
-            .querySelectorAll("[data-hoverBound]")
+            .querySelectorAll("[data-hover-bound]")
             .forEach(card => {
                 delete card.dataset.hoverBound;
             });
@@ -452,7 +459,7 @@
                 touch: isTouchDevice(),
                 mobileLayout: isMobileLayout(),
                 innerWidth: window.innerWidth,
-                hoverBound: document.querySelectorAll("[data-hoverBound]").length,
+                hoverBound: document.querySelectorAll("[data-hover-bound]").length,
                 hoverPanels: document.querySelectorAll(".jf-hoverTrailer").length,
                 visibleHoverPanels: document.querySelectorAll(".jf-hoverTrailer.jf-hover-visible").length
             });
@@ -1732,6 +1739,7 @@
 
         if (
             state &&
+            state.itemId === card.dataset.id &&
             state.hover &&
             document.body.contains(
                 state.hover
@@ -1741,6 +1749,8 @@
         }
 
         if (state) {
+            closeState(state);
+            state.hover.remove();
             states.delete(state);
             stateByCard.delete(card);
         }
@@ -1750,6 +1760,10 @@
 
         hover.className =
             "jf-hoverTrailer";
+
+        hover.inert = true;
+        hover.classList.toggle("jf-hover-dark", DARK_MODE);
+        hover.style.setProperty("z-index", String(HOVER_Z_INDEX), "important");
 
         hover.setAttribute(
             "data-jf-hover-trailer",
@@ -1762,6 +1776,7 @@
 
         state = {
             card,
+            itemId: card.dataset.id,
             hover,
             loaded: false,
             loading: null,
@@ -2043,6 +2058,7 @@
 
         resetMediaState(state);
 
+        state.hover.inert = true;
         state.hover?.classList.remove(
             "jf-hover-visible"
         );
@@ -2823,18 +2839,13 @@
                 continue;
             }
 
-            if (
-                isPotentialBlockingUiElement(el)
-            ) {
-                return true;
+            // A cardOverlayContainer belongs to its card. Real dialogs still win.
+            if (el.closest?.(CARD_SELECTOR)) {
+                return matchesKnownBlockingSelector(el);
             }
 
-            const card =
-                el.closest &&
-                el.closest('.card[data-type="Movie"], .card[data-type="Series"]');
-
-            if (card) {
-                return false;
+            if (isPotentialBlockingUiElement(el)) {
+                return true;
             }
         }
 
@@ -2939,7 +2950,7 @@
         }
     }
 
-    function getMovieCardAtPoint(x, y) {
+    function getMediaCardAtPoint(x, y) {
 
         if (
             isHoverInteractionBlocked(
@@ -2968,9 +2979,7 @@
 
             const card =
                 el.closest &&
-                el.closest(
-                    '.card[data-type="Movie"], .card[data-type="Series"]'
-                );
+                el.closest(CARD_SELECTOR);
 
             if (
                 card &&
@@ -3017,6 +3026,10 @@
     }
 
     function handlePointerMove(event) {
+        if (JF_HOVER_SIGNAL.aborted || !PLUGIN_CONFIG_LOADED || shouldDisableCinemaHoverRuntime()) return;
+
+        lastPointerX = event.clientX;
+        lastPointerY = event.clientY;
 
         const pointerHoverState =
             getVisibleHoverStateAtPoint(
@@ -3025,6 +3038,7 @@
             );
 
         if (pointerHoverState) {
+            clearTimeout(globalOpenTimer);
             clearBridgeHold();
 
             if (
@@ -3064,21 +3078,9 @@
                 event.clientY
             )
         ) {
-            lastPointerX =
-                event.clientX;
-
-            lastPointerY =
-                event.clientY;
-
             stopHoverForBlockingUi();
             return;
         }
-
-        lastPointerX =
-            event.clientX;
-
-        lastPointerY =
-            event.clientY;
 
         if (
             isScrolling &&
@@ -3096,48 +3098,8 @@
             return;
         }
 
-        const hoverState =
-            getVisibleHoverStateAtPoint(
-                lastPointerX,
-                lastPointerY
-            );
-
-        if (hoverState) {
-            clearBridgeHold();
-
-            if (
-                activeState &&
-                activeState !== hoverState
-            ) {
-                activeState.pointerInsideHover =
-                    false;
-
-                activeState.pointerInsideCard =
-                    false;
-            }
-
-            activeState =
-                hoverState;
-
-            hoverState.pointerInsideHover =
-                true;
-
-            hoverState.pointerInsideCard =
-                false;
-
-            clearTimeout(
-                hoverState.closeTimer
-            );
-
-            ensureMediaPlaying(
-                hoverState
-            );
-
-            return;
-        }
-
         const card =
-            getMovieCardAtPoint(
+            getMediaCardAtPoint(
                 event.clientX,
                 event.clientY
             );
@@ -3439,6 +3401,28 @@
        BUILD CONTENT
     ========================== */
 
+    function getPreviewImage(item) {
+        const primary = item.ImageTags?.Primary;
+        const backdrop = item.BackdropImageTags?.[0];
+        const parent = item.ParentBackdropImageTags?.[0];
+        const image = (id, type, tag) => window.ApiClient.getImageUrl(id, { type, tag });
+
+        if (item.Type === "Episode" && primary) return image(item.Id, "Primary", primary);
+        if (backdrop) return image(item.Id, "Backdrop", backdrop);
+        const parentId = item.ParentBackdropItemId || item.SeriesId;
+        if (parent && parentId) return image(parentId, "Backdrop", parent);
+        if (item.ImageTags?.Thumb) return image(item.Id, "Thumb", item.ImageTags.Thumb);
+        return primary ? image(item.Id, "Primary", primary) : "";
+    }
+
+    function getEpisodeContext(item) {
+        if (item.Type !== "Episode") return "";
+        const number = (prefix, value) =>
+            Number.isInteger(value) ? prefix + String(value).padStart(2, "0") : "";
+        const code = number("S", item.ParentIndexNumber) + number("E", item.IndexNumber);
+        return [item.SeriesName, code].filter(Boolean).join(" · ");
+    }
+
     async function ensureContent(state) {
         if (state.loaded) {
             return true;
@@ -3467,6 +3451,7 @@
 
                     state.href =
                         link?.getAttribute("href") ||
+                        card.querySelector('a[href^="#/details"]')?.getAttribute("href") ||
                         null;
 
                     const item =
@@ -3474,23 +3459,14 @@
                             itemId
                         );
 
-                    if (!item)
+                    if (!item || card.dataset.id !== itemId || !state.hover.isConnected)
                         return false;
 
                     state.item =
                         item;
 
-                    const backdrop =
-                        item.BackdropImageTags?.[0]
-                            ? window.ApiClient.getImageUrl(
-                                item.Id,
-                                {
-                                    type: "Backdrop",
-                                    tag:
-                                        item.BackdropImageTags[0]
-                                }
-                            )
-                            : "";
+                    const backdrop = getPreviewImage(item);
+                    const episodeContext = getEpisodeContext(item);
 
                     let localTrailerUrl = null;
                     let youtubeUrl = "";
@@ -3629,6 +3605,11 @@
 
                             <div class="jf-hover-content">
 
+                                ${episodeContext ? `
+                                    <div class="jf-hover-episode">
+                                        ${escapeHtml(episodeContext)}
+                                    </div>
+                                ` : ""}
                                 <div class="jf-hover-title">
                                     ${escapeHtml(item.Name || "")}
                                 </div>
@@ -3696,6 +3677,15 @@
                         </div>
 
                     `;
+
+                    if (DARK_MODE) {
+                        const media = state.hover.querySelector(".jf-hover-media");
+                        const title = state.hover.querySelector(".jf-hover-title");
+                        media.appendChild(title);
+                        const meta = state.hover.querySelector(".jf-hover-meta");
+                        const description = state.hover.querySelector(".jf-hover-description");
+                        description.before(meta);
+                    }
 
                     const backdropEl =
                         state.hover.querySelector(
@@ -3854,6 +3844,7 @@
     }
 
     async function showHover(card) {
+        if (!card.isConnected || !card.matches(CARD_SELECTOR) || JF_HOVER_SIGNAL.aborted) return;
 
         if (shouldDisableCinemaHoverRuntime()) {
             disableCinemaHoverRuntime("showHover");
@@ -3899,6 +3890,7 @@
             await ensureContent(state);
 
         if (
+            card.dataset.id !== state.itemId ||
             loadToken !== globalLoadToken ||
             !ok ||
             activeState !== state ||
@@ -3918,6 +3910,7 @@
             }
 
             state.isOpen = true;
+            state.hover.inert = false;
 
             state.hover.classList.add(
                 "jf-hover-visible"
@@ -4018,6 +4011,7 @@
     }
 
     function scheduleBindCards() {
+        if (JF_HOVER_SIGNAL.aborted) return;
         if (shouldDisableCinemaHoverRuntime()) {
             disableCinemaHoverRuntime("scheduleBindCards");
             return;
@@ -4047,6 +4041,7 @@
     }
 
     function bindCards() {
+        if (JF_HOVER_SIGNAL.aborted) return;
         if (shouldDisableCinemaHoverRuntime()) {
             disableCinemaHoverRuntime("bindCards");
             return;
@@ -4064,19 +4059,16 @@
 
         cleanupDisconnectedStates();
 
-        const cards =
-            document.querySelectorAll(
-                '.card[data-type="Movie"]:not([data-hoverBound]), .card[data-type="Series"]:not([data-hoverBound]), .card[data-type="Series"]:not([data-hoverBound])'
-            );
-
-        cards.forEach(card => {
-            card.dataset.hoverBound =
-                "true";
+        document.querySelectorAll(CARD_SELECTOR).forEach(card => {
+            card.dataset.hoverBound = "true";
+            if (boundCards.has(card)) return;
+            boundCards.add(card);
 
             on(
                 card,
                 "mouseenter",
                 event => {
+                    if (!card.matches(CARD_SELECTOR)) return;
                     if (shouldDisableCinemaHoverRuntime()) {
                         disableCinemaHoverRuntime("mouseenter");
                         return;
@@ -4208,6 +4200,7 @@
         "hashchange",
         () => {
             destroyAllHovers();
+            setTimeout(scheduleBindCards, 800);
         }
     );
 
@@ -4275,7 +4268,9 @@ if (false) {
     async function bootCinemaHover() {
 
         await waitForCinemaHoverRuntime();
+        if (JF_HOVER_SIGNAL.aborted) return;
         await loadCinemaHoverPluginConfig();
+        if (JF_HOVER_SIGNAL.aborted) return;
 
         if (shouldDisableCinemaHoverRuntime()) {
             disableCinemaHoverRuntime("boot");
@@ -4295,7 +4290,7 @@ if (false) {
                 mobileLayout: isMobileLayout(),
                 innerWidth: window.innerWidth,
                 disabled: shouldDisableCinemaHoverRuntime(),
-                hoverBound: document.querySelectorAll("[data-hoverBound]").length,
+                hoverBound: document.querySelectorAll("[data-hover-bound]").length,
                 hoverPanels: document.querySelectorAll(".jf-hoverTrailer").length,
                 visibleHoverPanels: document.querySelectorAll(".jf-hoverTrailer.jf-hover-visible").length
             };
@@ -4303,40 +4298,6 @@ if (false) {
     }
 
     bootCinemaHover();
-
-    window.addEventListener(
-        "hashchange",
-        () => {
-            if (DEBUG_HOVER) {
-                console.log(
-                    "[CinemaHover] schedule bind after hashchange"
-                );
-            }
-
-            setTimeout(
-                scheduleBindCards,
-                800
-            );
-        },
-        { passive: true }
-    );
-
-    window.addEventListener(
-        "hashchange",
-        () => {
-            if (DEBUG_HOVER) {
-                console.log(
-                    "[CinemaHover] schedule bind after hashchange"
-                );
-            }
-
-            setTimeout(
-                scheduleBindCards,
-                800
-            );
-        },
-        { passive: true }
-    );
 
     /* =========================
        CSS
@@ -4354,7 +4315,10 @@ if (false) {
 
             position:fixed !important;
 
-            z-index:900 !important;
+            --jf-hover-surface:#fff;
+            --jf-hover-text:#111;
+            --jf-hover-secondary:#4d4d4d;
+            --jf-hover-muted:#5f5f5f;
 
             opacity:0;
 
@@ -4374,7 +4338,7 @@ if (false) {
 
             overflow:hidden;
 
-            background:#ffffff;
+            background:var(--jf-hover-surface);
 
             box-shadow:
                 0 28px 70px rgba(0,0,0,.45);
@@ -4386,7 +4350,13 @@ if (false) {
                 opacity;
         }
 
-        .jf-hover-visible{
+        /* Explicit pointer-events on media and buttons must not outlive the panel. */
+        .jf-hoverTrailer:not(.jf-hover-visible),
+        .jf-hoverTrailer:not(.jf-hover-visible) * {
+            pointer-events:none !important;
+        }
+
+        .jf-hoverTrailer.jf-hover-visible{
 
             opacity:1;
 
@@ -4397,11 +4367,53 @@ if (false) {
                 translateY(0);
         }
 
+        .jf-hoverTrailer.jf-hover-dark {
+            color-scheme:dark;
+            --jf-hover-surface:#191a1e;
+            --jf-hover-text:#f6f7fa;
+            --jf-hover-secondary:#d3d5db;
+            --jf-hover-muted:#b8bdc9;
+        }
+
+        .jf-hover-dark .jf-hover-media::after {
+            content:"";
+            position:absolute;
+            inset:30% 0 0;
+            background:linear-gradient(transparent, rgba(0,0,0,.92));
+            pointer-events:none;
+        }
+
+        .jf-hover-dark .jf-hover-title {
+            position:absolute;
+            inset:auto 72px 14px 18px;
+            z-index:6;
+            display:-webkit-box;
+            -webkit-box-orient:vertical;
+            -webkit-line-clamp:2;
+            overflow:hidden;
+            text-shadow:0 1px 4px #000;
+            pointer-events:none;
+        }
+
+        .jf-hover-dark .jf-hover-content {
+            padding-top:12px;
+        }
+
+        .jf-hover-dark .jf-hover-meta {
+            color:var(--jf-hover-text);
+            margin-bottom:8px;
+        }
+
+        .jf-hover-dark .jf-hover-description {
+            color:var(--jf-hover-secondary);
+            margin-bottom:0;
+        }
+
         .jf-hover-inner{
 
             position:relative;
 
-            background:#ffffff;
+            background:var(--jf-hover-surface);
         }
 
         .jf-hover-media{
@@ -4526,9 +4538,15 @@ if (false) {
             pointer-events:auto;
         }
 
-        .jf-hover-title{
+        .jf-hover-episode {
+            color:var(--jf-hover-secondary);
+            font-size:.9rem;
+            font-weight:600;
+            margin-bottom:5px;
+        }
 
-            color:#111;
+        .jf-hover-title{
+            color:var(--jf-hover-text);
 
             font-size:1.2rem;
 
@@ -4541,7 +4559,7 @@ if (false) {
 
         .jf-hover-director{
 
-            color:#4d4d4d;
+            color:var(--jf-hover-secondary);
 
             font-size:.95rem;
 
@@ -4550,7 +4568,7 @@ if (false) {
 
         .jf-hover-description{
 
-            color:#111;
+            color:var(--jf-hover-text);
 
             font-size:.93rem;
 
@@ -4579,7 +4597,7 @@ if (false) {
 
             gap:10px;
 
-            color:#5f5f5f;
+            color:var(--jf-hover-muted);
 
             font-size:.9rem;
 

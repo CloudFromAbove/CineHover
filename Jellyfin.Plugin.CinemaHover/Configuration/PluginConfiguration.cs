@@ -6,6 +6,8 @@ public class PluginConfiguration : BasePluginConfiguration
 {
     public bool Enabled { get; set; } = true;
 
+    public bool DarkMode { get; set; } = false;
+
     public bool EnableLocalTrailers { get; set; } = false;
 
     public bool EnableYouTubeTrailers { get; set; } = false;

@@ -20,6 +20,7 @@
             },
 
             enabled: "Activer Cinema Hover",
+            darkMode: "Thème sombre des fiches de survol",
             disableTouch: "Désactiver sur appareils tactiles",
             disableUnderWidth: "Désactiver sous cette largeur",
             disableUnderWidthHelp: "0 = jamais désactiver selon la largeur.",
@@ -63,6 +64,7 @@
             },
 
             enabled: "Enable Cinema Hover",
+            darkMode: "Dark hover panels",
             disableTouch: "Disable on touch devices",
             disableUnderWidth: "Disable below this width",
             disableUnderWidthHelp: "0 = never disable based on width.",
@@ -224,6 +226,7 @@
 
     function fillForm(page, config) {
         setValue(page, "Enabled", config.Enabled);
+        setValue(page, "DarkMode", config.DarkMode === true);
         setValue(page, "DisableOnTouchDevices", config.DisableOnTouchDevices);
         setValue(page, "DisableUnderWidth", config.DisableUnderWidth);
 
@@ -261,6 +264,8 @@
 
         config.Enabled =
             getBool(page, "Enabled");
+
+        config.DarkMode = getBool(page, "DarkMode");
 
         config.DisableOnTouchDevices =
             getBool(page, "DisableOnTouchDevices");
